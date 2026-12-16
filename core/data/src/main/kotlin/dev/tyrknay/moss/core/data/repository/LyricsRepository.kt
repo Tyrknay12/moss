@@ -36,6 +36,7 @@ class LyricsRepository @Inject constructor(
     private val sessionStore: SubsonicSessionStore,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val retriedUnsynced = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     fun observe(songId: String): Flow<Lyrics?> =
         db.lyricsDao().observe(songId).map { it?.toDomain() }
@@ -43,8 +44,16 @@ class LyricsRepository @Inject constructor(
     suspend fun cached(songId: String): Lyrics? = db.lyricsDao().get(songId)?.toDomain()
 
     suspend fun lyricsFor(songId: String, artist: String?, title: String, forceRefresh: Boolean = false): Lyrics? {
-        if (!forceRefresh) cached(songId)?.let { return it }
         val info = sessionStore.session?.serverInfo
+        if (!forceRefresh) {
+            val cached = cached(songId)
+            if (cached != null) {
+                // A cached plain-text version may predate the server exposing synced
+                // lyrics; retry it once per session when the extension is available.
+                val retry = info?.supportsSongLyrics == true && !cached.synced && retriedUnsynced.add(songId)
+                if (!retry) return cached
+            }
+        }
         var result: Lyrics? = null
         if (info?.supportsSongLyrics == true) {
             result = runCatching { api.getLyricsBySongId(songId) }
