@@ -1,0 +1,32 @@
+# Gradle / build output
+.gradle/
+.kotlin/
+build/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+*.iml
+/.idea/
+.DS_Store
+
+# Local machine configuration
+/local.properties
+local/
+
+# Signing material and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# Packaged binaries (distribute through GitHub Releases)
+*.apk
+*.aab
+/release/
+/app/release/
+
+
+# Logs
+*.log

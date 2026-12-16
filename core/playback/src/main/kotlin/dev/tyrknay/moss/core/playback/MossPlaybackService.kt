@@ -1,0 +1,261 @@
+package dev.tyrknay.moss.core.playback
+
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.BitmapLoader
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaSession
+import androidx.media3.session.MediaSessionService
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import dagger.hilt.android.AndroidEntryPoint
+import dev.tyrknay.moss.core.data.download.DownloadRepository
+import dev.tyrknay.moss.core.data.prefs.SettingsRepository
+import dev.tyrknay.moss.core.data.repository.MusicRepository
+import dev.tyrknay.moss.core.model.AppSettings
+import dev.tyrknay.moss.core.model.DownloadState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import timber.log.Timber
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import kotlin.math.min
+
+@OptIn(UnstableApi::class)
+@AndroidEntryPoint
+class MossPlaybackService : MediaSessionService() {
+
+    @Inject lateinit var streamCache: StreamCache
+    @Inject lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var musicRepository: MusicRepository
+    @Inject lateinit var downloadRepository: DownloadRepository
+    @Inject lateinit var bitmapLoader: BitmapLoader
+    @Inject lateinit var okHttpClient: OkHttpClient
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val downloadedFiles = ConcurrentHashMap<String, String>()
+
+    private lateinit var player: ExoPlayer
+    private var mediaSession: MediaSession? = null
+    private var saveQueueJob: Job? = null
+    private var scrobbleJob: Job? = null
+    private var startedScrobbleFor: String? = null
+    private var submittedScrobbleFor: String? = null
+
+    private var appSettings = AppSettings()
+    private var replayGainFactor = 1f
+    private var userVolume = 1f
+    private var applyingVolume = false
+
+    override fun onCreate() {
+        super.onCreate()
+        player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory()))
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                true,
+            )
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+
+        mediaSession = MediaSession.Builder(this, player)
+            .setCallback(SessionCallback())
+            .setBitmapLoader(bitmapLoader)
+            .build()
+
+        player.addListener(object : Player.Listener {
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                scheduleSaveQueue()
+                applyReplayGain(mediaItem?.mediaId)
+            }
+
+            override fun onVolumeChanged(volume: Float) {
+                if (!applyingVolume && replayGainFactor > 0f) {
+                    userVolume = (volume / replayGainFactor).coerceIn(0f, 1f)
+                }
+            }
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                scheduleSaveQueue()
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying) scheduleSaveQueue()
+            }
+
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                Timber.w(error, "Playback error")
+            }
+        })
+
+        scope.launch {
+            settingsRepository.settings.collect { appSettings = it }
+        }
+        scope.launch {
+            downloadRepository.observeStates().collect { states ->
+                states.forEach { (songId, status) ->
+                    if (status.state == DownloadState.DOWNLOADED) {
+                        downloadRepository.localFile(songId)?.let { downloadedFiles[songId] = it.absolutePath }
+                    }
+                }
+            }
+        }
+        startScrobbleWatcher()
+        scope.launch { restoreQueueIfEmpty() }
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val currentPlayer = mediaSession?.player
+        if (currentPlayer == null || !currentPlayer.playWhenReady || currentPlayer.mediaItemCount == 0) {
+            stopSelf()
+        }
+    }
+
+    override fun onDestroy() {
+        saveQueueJob?.cancel()
+        scrobbleJob?.cancel()
+        scope.cancel()
+        mediaSession?.run {
+            player.release()
+            release()
+        }
+        mediaSession = null
+        super.onDestroy()
+    }
+
+    private fun dataSourceFactory(): CacheDataSource.Factory {
+        val http = OkHttpDataSource.Factory(okHttpClient)
+        val upstream = DefaultDataSource.Factory(this, http)
+        return CacheDataSource.Factory()
+            .setCache(streamCache.get())
+            .setUpstreamDataSourceFactory(upstream)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    }
+
+    private suspend fun restoreQueueIfEmpty() {
+        if (player.mediaItemCount > 0) return
+        runCatching { musicRepository.playQueue() }.getOrNull()?.let { queue ->
+            if (queue.songs.isEmpty()) return
+            musicRepository.cacheSongsLocally(queue.songs)
+            val settings = runCatching { settingsRepository.settings.first() }.getOrNull() ?: return
+            val items = queue.songs.map { song ->
+                song.toMediaItem(
+                    streamUrl = musicRepository.streamUrl(song.id, settings.streamQuality),
+                    artworkUrl = musicRepository.coverArtUrl(song.coverArtId, 512),
+                )
+            }
+            if (player.mediaItemCount > 0) return
+            val index = queue.songs.indexOfFirst { it.id == queue.currentId }.coerceAtLeast(0)
+            player.setMediaItems(items, index, queue.positionMs)
+            player.prepare()
+        }
+    }
+
+    private fun applyReplayGain(mediaId: String?) {
+        scope.launch {
+            replayGainFactor = if (appSettings.replayGainEnabled) {
+                val gain = mediaId?.let { musicRepository.cachedSong(it) }?.replayGain
+                val gainDb = gain?.trackGain ?: gain?.albumGain
+                if (gainDb != null) Math.pow(10.0, gainDb / 20.0).toFloat().coerceIn(0f, 1f) else 1f
+            } else {
+                1f
+            }
+            applyVolume()
+        }
+    }
+
+    private fun applyVolume() {
+        applyingVolume = true
+        player.volume = (userVolume * replayGainFactor).coerceIn(0f, 1f)
+        applyingVolume = false
+    }
+
+    private fun scheduleSaveQueue() {
+        saveQueueJob?.cancel()
+        saveQueueJob = scope.launch {
+            delay(SAVE_QUEUE_DEBOUNCE_MS)
+            val ids = (0 until player.mediaItemCount).mapNotNull { index ->
+                player.getMediaItemAt(index).mediaId
+            }
+            if (ids.isEmpty()) return@launch
+            runCatching {
+                musicRepository.savePlayQueue(ids, player.currentMediaItem?.mediaId, player.currentPosition)
+            }.onFailure { Timber.i(it, "savePlayQueue failed") }
+        }
+    }
+
+    private fun startScrobbleWatcher() {
+        scrobbleJob?.cancel()
+        scrobbleJob = scope.launch {
+            while (isActive) {
+                val item = player.currentMediaItem
+                val id = item?.mediaId
+                if (id != null && player.isPlaying) {
+                    if (startedScrobbleFor != id) {
+                        startedScrobbleFor = id
+                        submittedScrobbleFor = null
+                        if (appSettings.scrobbleEnabled) {
+                            runCatching { musicRepository.scrobble(id, System.currentTimeMillis(), false) }
+                        }
+                        musicRepository.recordRecentPlay(id)
+                    }
+                    val duration = player.duration.takeIf { it > 0 }
+                    val threshold = duration?.let { min(it / 2, 240_000L) } ?: 240_000L
+                    if (submittedScrobbleFor != id && player.currentPosition >= threshold) {
+                        submittedScrobbleFor = id
+                        if (appSettings.scrobbleEnabled) {
+                            runCatching { musicRepository.scrobble(id, System.currentTimeMillis(), true) }
+                        }
+                    }
+                }
+                delay(1000)
+            }
+        }
+    }
+
+    private inner class SessionCallback : MediaSession.Callback {
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val resolved = mediaItems.map { item -> resolve(item) }.toMutableList()
+            return Futures.immediateFuture(resolved)
+        }
+    }
+
+    private fun resolve(item: MediaItem): MediaItem {
+        val id = item.mediaId
+        downloadedFiles[id]?.let { path ->
+            return item.buildUpon().setUri(Uri.fromFile(java.io.File(path))).build()
+        }
+        return item
+    }
+
+    private companion object {
+        const val SAVE_QUEUE_DEBOUNCE_MS = 5_000L
+    }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Moss</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_library">Library</string>
+    <string name="app_loading">Opening your library…</string>
+    <string name="offline_banner">Offline · cached and downloaded music still plays</string>
+    <string name="update_banner">Update %1$s is available</string>
+    <string name="update_ready_title">Update downloaded</string>
+    <string name="update_ready_message">Moss %1$s is ready to install.</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_permission_title">Allow installing updates</string>
+    <string name="update_permission_message">Android needs your permission to install apps from Moss.</string>
+    <string name="update_permission_open">Open settings</string>
+    <string name="action_cancel">Cancel</string>
+</resources>
