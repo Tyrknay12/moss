@@ -2,7 +2,9 @@ package dev.tyrknay.moss.feature.player
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +78,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -99,6 +102,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.model.OfflineState
+import dev.tyrknay.moss.core.ui.artwork.ArtworkColors
+import dev.tyrknay.moss.core.ui.artwork.CoverColors
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.util.toDurationLabel
 import kotlinx.coroutines.launch
@@ -120,6 +125,14 @@ fun PlayerScreen(
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val current = state.current ?: return
     val context = LocalContext.current
+    val coverColors by produceState<CoverColors?>(initialValue = null, current.artworkUri) {
+        value = ArtworkColors.colorsFor(context, current.artworkUri)
+    }
+    val topColor by animateColorAsState(
+        targetValue = coverColors?.primary ?: MaterialTheme.colorScheme.primaryContainer,
+        animationSpec = tween(600),
+        label = "playerBackground",
+    )
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
 
@@ -141,7 +154,7 @@ fun PlayerScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                        topColor.copy(alpha = 0.85f),
                         MaterialTheme.colorScheme.background,
                     ),
                     endY = 1400f,
