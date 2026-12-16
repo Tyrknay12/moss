@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+      HTTPS is allowed everywhere. Cleartext HTTP is deliberately allowed at the
+      platform level only because Android's network security config cannot express
+      private IP ranges (192.168.0.0/16, 10.0.0.0/8, ...). Moss enforces the real
+      policy in code (PrivateAddressGuard): http:// is accepted only for loopback,
+      RFC1918, link-local, ULA and *.local hosts. Any other http host is rejected
+      before a request is made.
+    -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

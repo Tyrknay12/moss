@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Moss</string>
+    <string name="nav_home">Главная</string>
+    <string name="nav_explore">Обзор</string>
+    <string name="nav_library">Библиотека</string>
+    <string name="app_loading">Открываем библиотеку…</string>
+    <string name="offline_banner">Нет сети · скачанное и кеш продолжают играть</string>
+    <string name="update_banner">Доступно обновление %1$s</string>
+    <string name="update_ready_title">Обновление скачано</string>
+    <string name="update_ready_message">Moss %1$s готов к установке.</string>
+    <string name="update_install">Установить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_permission_title">Разрешите установку обновлений</string>
+    <string name="update_permission_message">Android нужно разрешение на установку приложений из Moss.</string>
+    <string name="update_permission_open">Открыть настройки</string>
+    <string name="action_cancel">Отмена</string>
+</resources>

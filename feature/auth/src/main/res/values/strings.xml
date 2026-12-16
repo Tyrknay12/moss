@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_title">Moss</string>
+    <string name="auth_subtitle">Your music, quietly organized.</string>
+    <string name="auth_server_url">Server address</string>
+    <string name="auth_server_hint">http://192.168.1.10:4533</string>
+    <string name="auth_username">Username</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_api_key">API key</string>
+    <string name="auth_use_password">Password</string>
+    <string name="auth_use_api_key">API key</string>
+    <string name="auth_connect">Connect</string>
+    <string name="auth_connecting">Connecting…</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
+    <string name="auth_cleartext_note">Plain HTTP is accepted only for private network addresses.</string>
+    <string name="auth_error_invalid_url">That address does not look like a valid server URL.</string>
+    <string name="auth_error_cleartext">Use HTTPS, or a private/LAN address for plain HTTP.</string>
+    <string name="auth_error_wrong_credentials">Wrong username or password.</string>
+    <string name="auth_error_auth_unsupported">This server does not support the selected sign-in method.</string>
+    <string name="auth_error_unreachable">Cannot reach the server. Check the address and your network.</string>
+    <string name="auth_error_server">The server rejected the request.</string>
+    <string name="auth_error_unknown">Something went wrong while connecting.</string>
+    <string name="auth_api_key_hint">Navidrome → Settings → Players → API key</string>
+    <string name="auth_server_url_description">Server address field</string>
+    <string name="auth_error_invalid_api_key">The API key is invalid or revoked. Create a new key in Navidrome or sign in with your password.</string>
+</resources>

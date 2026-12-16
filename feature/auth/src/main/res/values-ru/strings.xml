@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_title">Moss</string>
+    <string name="auth_subtitle">Музыка, тихо разложенная по полкам.</string>
+    <string name="auth_server_url">Адрес сервера</string>
+    <string name="auth_server_hint">http://192.168.1.10:4533</string>
+    <string name="auth_username">Пользователь</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_api_key">API-ключ</string>
+    <string name="auth_use_password">Пароль</string>
+    <string name="auth_use_api_key">API-ключ</string>
+    <string name="auth_connect">Подключиться</string>
+    <string name="auth_connecting">Подключаемся…</string>
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
+    <string name="auth_cleartext_note">Обычный HTTP допускается только для адресов локальной сети.</string>
+    <string name="auth_error_invalid_url">Это не похоже на адрес сервера.</string>
+    <string name="auth_error_cleartext">Используйте HTTPS или адрес локальной сети для HTTP.</string>
+    <string name="auth_error_wrong_credentials">Неверный логин или пароль.</string>
+    <string name="auth_error_auth_unsupported">Сервер не поддерживает выбранный способ входа.</string>
+    <string name="auth_error_unreachable">Сервер недоступен. Проверьте адрес и сеть.</string>
+    <string name="auth_error_server">Сервер отклонил запрос.</string>
+    <string name="auth_error_unknown">Не удалось подключиться.</string>
+    <string name="auth_api_key_hint">Navidrome → Настройки → Плееры → API-ключ</string>
+    <string name="auth_server_url_description">Поле адреса сервера</string>
+    <string name="auth_error_invalid_api_key">API-ключ неверный или отозван. Создайте новый ключ в Navidrome или войдите по паролю.</string>
+</resources>

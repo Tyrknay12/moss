@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Главная</string>
+    <string name="nav_explore">Обзор</string>
+    <string name="nav_library">Библиотека</string>
+
+    <string name="home_greeting_morning">Доброе утро</string>
+    <string name="home_greeting_afternoon">Добрый день</string>
+    <string name="home_greeting_evening">Добрый вечер</string>
+    <string name="home_quick_picks">Быстрый выбор</string>
+    <string name="home_recent">Недавнее</string>
+    <string name="home_new">Новинки</string>
+    <string name="home_playlists">Плейлисты</string>
+    <string name="home_favorites">Избранное</string>
+    <string name="home_shuffle_all">Перемешать всё</string>
+    <string name="home_settings">Настройки</string>
+    <string name="home_search">Поиск</string>
+    <string name="home_empty">Библиотека пуста</string>
+    <string name="home_empty_message">Добавьте музыку в Navidrome и обновите.</string>
+    <string name="home_error">Сервер недоступен</string>
+    <string name="home_refresh">Обновить</string>
+    <string name="home_play">Играть</string>
+
+    <string name="explore_title">Обзор</string>
+    <string name="explore_all">Все</string>
+    <string name="explore_moods">Настроения и жанры</string>
+    <string name="explore_surprise">Удиви меня</string>
+    <string name="explore_new">Свежее</string>
+    <string name="explore_empty">Пока нечего смотреть</string>
+    <string name="explore_empty_message">Жанры появятся, когда Navidrome их отдаст.</string>
+
+    <string name="library_title">Библиотека</string>
+    <string name="library_tab_playlists">Плейлисты</string>
+    <string name="library_tab_songs">Песни</string>
+    <string name="library_tab_albums">Альбомы</string>
+    <string name="library_tab_artists">Исполнители</string>
+    <string name="library_tab_downloaded">Скачано</string>
+    <string name="library_liked">Любимые песни</string>
+    <string name="library_playlists_empty">Плейлистов пока нет</string>
+    <string name="library_artists_empty">Нет исполнителей</string>
+    <string name="library_songs_empty">Сервер не вернул песни</string>
+    <string name="library_songs_empty_message">Этот сервер не отдаёт весь список песен. Используйте поиск или откройте альбом.</string>
+    <string name="library_downloaded_empty">Ничего не скачано</string>
+    <string name="library_downloaded_empty_message">Скачайте альбом или плейлист, чтобы слушать оффлайн.</string>
+    <string name="library_song_count">%1$d песен</string>
+    <string name="library_album_count">%1$d альбомов</string>
+    <string name="library_downloaded_count">%1$d скачано</string>
+    <string name="library_settings">Настройки</string>
+
+    <string name="album_play">Играть</string>
+    <string name="album_shuffle">Перемешать</string>
+    <string name="album_download">Скачать альбом</string>
+    <string name="album_year">%1$d</string>
+    <string name="album_songs">Песни</string>
+
+    <string name="artist_albums">Альбомы</string>
+    <string name="artist_play">Играть исполнителя</string>
+
+    <string name="playlist_play">Играть</string>
+    <string name="playlist_download">Скачать плейлист</string>
+    <string name="playlist_delete">Удалить плейлист</string>
+    <string name="playlist_delete_confirm">Удалить этот плейлист с сервера?</string>
+    <string name="playlist_deleted">Плейлист удалён</string>
+
+    <string name="search_title">Поиск</string>
+    <string name="search_hint">Песни, альбомы, исполнители</string>
+    <string name="search_empty">Поиск по библиотеке</string>
+    <string name="search_empty_message">Найдите песню, альбом или исполнителя на сервере.</string>
+    <string name="search_no_results">По запросу «%1$s» ничего нет</string>
+    <string name="search_recent">Недавние запросы</string>
+    <string name="search_clear">Очистить</string>
+    <string name="search_songs">Песни</string>
+    <string name="search_albums">Альбомы</string>
+    <string name="search_artists">Исполнители</string>
+
+    <string name="song_menu_play_next">Играть следующим</string>
+    <string name="song_menu_add_queue">В очередь</string>
+    <string name="song_menu_like">Нравится</string>
+    <string name="song_menu_unlike">Убрать лайк</string>
+    <string name="song_menu_download">Скачать</string>
+    <string name="song_menu_remove_download">Удалить загрузку</string>
+    <string name="song_menu_go_album">К альбому</string>
+    <string name="song_menu_go_artist">К исполнителю</string>
+    <string name="song_menu_title">Действия с треком</string>
+
+    <string name="action_retry">Повторить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_back">Назад</string>
+    <string name="action_play_all">Играть всё</string>
+    <string name="action_shuffle">Перемешать</string>
+    <string name="count_songs">%1$d песен</string>
+    <string name="count_albums">%1$d альбомов</string>
+    <string name="song_menu_play_similar">Играть похожее</string>
+    <string name="downloads_title">Загрузки</string>
+    <string name="downloads_active">В процессе</string>
+    <string name="downloads_completed">Скачано</string>
+    <string name="downloads_storage">на диске</string>
+    <string name="downloads_empty">Загрузок нет</string>
+    <string name="downloads_empty_message">Скачайте альбом или плейлист, чтобы слушать оффлайн.</string>
+    <string name="downloads_clear_all">Очистить всё</string>
+    <string name="downloads_clear_confirm">Удалить все скачанные треки?</string>
+    <string name="downloads_cancel">Отменить загрузку</string>
+    <string name="downloads_retry">Повторить</string>
+    <string name="downloads_delete">Удалить загрузку</string>
+    <string name="downloads_queued">В очереди</string>
+    <string name="downloads_failed">Ошибка загрузки</string>
+    <string name="downloads_done">Скачано</string>
+    <string name="downloads_manage">Управлять</string>
+</resources>

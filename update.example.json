@@ -1,0 +1,7 @@
+{
+  "versionCode": 4,
+  "versionName": "1.1.2",
+  "apkUrl": "https://github.com/USER/REPO/releases/download/v1.1.2/Moss-1.1.2-universal.apk",
+  "sha256": "REPLACE_WITH_SHA256_OF_THE_APK",
+  "notes": "What changed in this version"
+}

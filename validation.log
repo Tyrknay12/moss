@@ -1,0 +1,655 @@
+Picked up _JAVA_OPTIONS: -Djava.io.tmpdir=/home/tyrknay/.gradle-tmp
+Calculating task graph as no cached configuration is available for tasks: testDebugUnitTest lint
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :core:model:preBuild UP-TO-DATE
+> Task :core:data:preDebugBuild UP-TO-DATE
+> Task :core:model:preDebugBuild UP-TO-DATE
+> Task :core:data:writeDebugAarMetadata UP-TO-DATE
+> Task :core:model:writeDebugAarMetadata UP-TO-DATE
+> Task :core:network:preBuild UP-TO-DATE
+> Task :core:network:preDebugBuild UP-TO-DATE
+> Task :core:playback:preBuild UP-TO-DATE
+> Task :core:playback:preDebugBuild UP-TO-DATE
+> Task :core:network:writeDebugAarMetadata UP-TO-DATE
+> Task :core:playback:writeDebugAarMetadata UP-TO-DATE
+> Task :core:ui:preBuild UP-TO-DATE
+> Task :feature:auth:preBuild UP-TO-DATE
+> Task :feature:auth:preDebugBuild UP-TO-DATE
+> Task :core:ui:preDebugBuild UP-TO-DATE
+> Task :core:ui:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:library:preBuild UP-TO-DATE
+> Task :feature:auth:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:player:preBuild UP-TO-DATE
+> Task :feature:library:preDebugBuild UP-TO-DATE
+> Task :feature:player:preDebugBuild UP-TO-DATE
+> Task :feature:player:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:library:writeDebugAarMetadata UP-TO-DATE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:settings:preDebugBuild UP-TO-DATE
+> Task :core:data:processDebugNavigationResources UP-TO-DATE
+> Task :feature:settings:writeDebugAarMetadata UP-TO-DATE
+> Task :core:model:processDebugNavigationResources UP-TO-DATE
+> Task :core:network:processDebugNavigationResources UP-TO-DATE
+> Task :core:playback:processDebugNavigationResources UP-TO-DATE
+> Task :core:ui:processDebugNavigationResources UP-TO-DATE
+> Task :feature:auth:processDebugNavigationResources UP-TO-DATE
+> Task :feature:library:processDebugNavigationResources UP-TO-DATE
+> Task :feature:player:processDebugNavigationResources UP-TO-DATE
+> Task :feature:settings:processDebugNavigationResources UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :core:data:generateDebugResValues UP-TO-DATE
+> Task :core:data:generateDebugResources UP-TO-DATE
+> Task :core:data:packageDebugResources UP-TO-DATE
+> Task :core:model:generateDebugResValues UP-TO-DATE
+> Task :core:model:generateDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :core:network:generateDebugResValues UP-TO-DATE
+> Task :core:model:packageDebugResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :core:network:generateDebugResources UP-TO-DATE
+> Task :core:playback:generateDebugResValues UP-TO-DATE
+> Task :core:playback:generateDebugResources UP-TO-DATE
+> Task :core:ui:generateDebugResValues UP-TO-DATE
+> Task :core:network:packageDebugResources UP-TO-DATE
+> Task :core:ui:generateDebugResources UP-TO-DATE
+> Task :feature:auth:generateDebugResValues UP-TO-DATE
+> Task :core:playback:packageDebugResources UP-TO-DATE
+> Task :feature:auth:generateDebugResources UP-TO-DATE
+> Task :core:ui:packageDebugResources UP-TO-DATE
+> Task :feature:library:generateDebugResValues UP-TO-DATE
+> Task :feature:library:generateDebugResources UP-TO-DATE
+> Task :feature:auth:packageDebugResources UP-TO-DATE
+> Task :feature:player:generateDebugResValues UP-TO-DATE
+> Task :feature:player:generateDebugResources UP-TO-DATE
+> Task :feature:library:packageDebugResources UP-TO-DATE
+> Task :feature:settings:generateDebugResValues UP-TO-DATE
+> Task :feature:player:packageDebugResources UP-TO-DATE
+> Task :feature:settings:generateDebugResources UP-TO-DATE
+> Task :feature:settings:packageDebugResources UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core:data:extractDeepLinksDebug UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :core:data:processDebugManifest UP-TO-DATE
+> Task :core:model:extractDeepLinksDebug UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :core:model:processDebugManifest UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :core:network:extractDeepLinksDebug UP-TO-DATE
+> Task :core:network:processDebugManifest UP-TO-DATE
+> Task :core:playback:extractDeepLinksDebug UP-TO-DATE
+> Task :core:playback:processDebugManifest UP-TO-DATE
+> Task :core:ui:extractDeepLinksDebug UP-TO-DATE
+> Task :core:ui:processDebugManifest UP-TO-DATE
+> Task :feature:auth:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:library:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:auth:processDebugManifest UP-TO-DATE
+> Task :feature:player:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:library:processDebugManifest UP-TO-DATE
+> Task :feature:player:processDebugManifest UP-TO-DATE
+> Task :feature:settings:extractDeepLinksDebug UP-TO-DATE
+> Task :feature:settings:processDebugManifest UP-TO-DATE
+> Task :core:data:compileDebugLibraryResources UP-TO-DATE
+> Task :core:data:parseDebugLocalResources UP-TO-DATE
+> Task :core:data:generateDebugRFile UP-TO-DATE
+> Task :core:model:compileDebugLibraryResources UP-TO-DATE
+> Task :core:model:parseDebugLocalResources UP-TO-DATE
+> Task :core:model:generateDebugRFile UP-TO-DATE
+> Task :core:network:compileDebugLibraryResources UP-TO-DATE
+> Task :core:network:parseDebugLocalResources UP-TO-DATE
+> Task :core:network:generateDebugRFile UP-TO-DATE
+> Task :core:playback:compileDebugLibraryResources UP-TO-DATE
+> Task :core:playback:parseDebugLocalResources UP-TO-DATE
+> Task :core:playback:generateDebugRFile UP-TO-DATE
+> Task :core:ui:compileDebugLibraryResources UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :core:ui:parseDebugLocalResources UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :core:ui:generateDebugRFile UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :feature:auth:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:library:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:auth:parseDebugLocalResources UP-TO-DATE
+> Task :feature:auth:generateDebugRFile UP-TO-DATE
+> Task :feature:library:parseDebugLocalResources UP-TO-DATE
+> Task :feature:player:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:player:parseDebugLocalResources UP-TO-DATE
+> Task :feature:library:generateDebugRFile UP-TO-DATE
+> Task :feature:settings:compileDebugLibraryResources UP-TO-DATE
+> Task :feature:player:generateDebugRFile UP-TO-DATE
+> Task :core:data:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:parseDebugLocalResources UP-TO-DATE
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:settings:generateDebugRFile UP-TO-DATE
+> Task :core:model:compileDebugKotlin UP-TO-DATE
+> Task :core:model:javaPreCompileDebug UP-TO-DATE
+> Task :core:model:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:model:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:model:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:network:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:network:kspDebugKotlin UP-TO-DATE
+> Task :core:network:compileDebugKotlin UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :core:network:javaPreCompileDebug UP-TO-DATE
+> Task :core:data:javaPreCompileDebug UP-TO-DATE
+> Task :core:playback:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:playback:javaPreCompileDebug UP-TO-DATE
+> Task :core:ui:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:network:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:network:transformDebugClassesWithAsm UP-TO-DATE
+> Task :core:network:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:ui:compileDebugKotlin UP-TO-DATE
+> Task :core:network:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:ui:javaPreCompileDebug UP-TO-DATE
+> Task :core:ui:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:kspDebugKotlin UP-TO-DATE
+> Task :core:ui:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:ui:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:auth:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:auth:javaPreCompileDebug UP-TO-DATE
+> Task :feature:library:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:library:javaPreCompileDebug UP-TO-DATE
+> Task :feature:player:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :feature:player:javaPreCompileDebug UP-TO-DATE
+> Task :feature:settings:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:data:compileDebugKotlin UP-TO-DATE
+> Task :feature:settings:javaPreCompileDebug UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :core:data:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugShaders UP-TO-DATE
+> Task :core:data:compileDebugShaders NO-SOURCE
+> Task :core:data:generateDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugAssets UP-TO-DATE
+> Task :core:data:transformDebugClassesWithAsm UP-TO-DATE
+> Task :core:model:mergeDebugShaders UP-TO-DATE
+> Task :core:data:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:data:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:playback:kspDebugKotlin UP-TO-DATE
+> Task :core:playback:compileDebugKotlin UP-TO-DATE
+> Task :feature:auth:kspDebugKotlin UP-TO-DATE
+> Task :core:playback:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:playback:transformDebugClassesWithAsm UP-TO-DATE
+> Task :core:playback:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:playback:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:auth:compileDebugKotlin UP-TO-DATE
+> Task :feature:auth:compileDebugJavaWithJavac UP-TO-DATE
+> Task :feature:library:kspDebugKotlin UP-TO-DATE
+> Task :feature:library:compileDebugKotlin UP-TO-DATE
+> Task :feature:library:compileDebugJavaWithJavac UP-TO-DATE
+> Task :feature:auth:transformDebugClassesWithAsm UP-TO-DATE
+> Task :feature:auth:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:library:transformDebugClassesWithAsm UP-TO-DATE
+> Task :feature:library:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:player:kspDebugKotlin UP-TO-DATE
+> Task :feature:settings:kspDebugKotlin UP-TO-DATE
+> Task :feature:player:compileDebugKotlin UP-TO-DATE
+> Task :feature:player:compileDebugJavaWithJavac UP-TO-DATE
+> Task :feature:settings:compileDebugKotlin UP-TO-DATE
+> Task :feature:player:transformDebugClassesWithAsm UP-TO-DATE
+> Task :feature:player:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:library:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:settings:compileDebugJavaWithJavac UP-TO-DATE
+> Task :feature:player:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :feature:auth:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:model:compileDebugShaders NO-SOURCE
+> Task :core:model:generateDebugAssets UP-TO-DATE
+> Task :core:model:mergeDebugAssets UP-TO-DATE
+> Task :core:network:mergeDebugShaders UP-TO-DATE
+> Task :core:network:compileDebugShaders NO-SOURCE
+> Task :core:network:generateDebugAssets UP-TO-DATE
+> Task :core:network:mergeDebugAssets UP-TO-DATE
+> Task :core:playback:mergeDebugShaders UP-TO-DATE
+> Task :core:playback:compileDebugShaders NO-SOURCE
+> Task :core:playback:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:transformDebugClassesWithAsm UP-TO-DATE
+> Task :core:playback:mergeDebugAssets UP-TO-DATE
+> Task :feature:settings:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:ui:mergeDebugShaders UP-TO-DATE
+> Task :core:ui:compileDebugShaders NO-SOURCE
+> Task :core:ui:generateDebugAssets UP-TO-DATE
+> Task :core:ui:mergeDebugAssets UP-TO-DATE
+> Task :feature:auth:mergeDebugShaders UP-TO-DATE
+> Task :feature:auth:compileDebugShaders NO-SOURCE
+> Task :feature:auth:generateDebugAssets UP-TO-DATE
+> Task :feature:auth:mergeDebugAssets UP-TO-DATE
+> Task :feature:library:mergeDebugShaders UP-TO-DATE
+> Task :feature:library:compileDebugShaders NO-SOURCE
+> Task :feature:library:generateDebugAssets UP-TO-DATE
+> Task :feature:library:mergeDebugAssets UP-TO-DATE
+> Task :feature:player:mergeDebugShaders UP-TO-DATE
+> Task :feature:player:compileDebugShaders NO-SOURCE
+> Task :feature:player:generateDebugAssets UP-TO-DATE
+> Task :feature:player:mergeDebugAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugShaders UP-TO-DATE
+> Task :feature:settings:compileDebugShaders NO-SOURCE
+> Task :feature:settings:generateDebugAssets UP-TO-DATE
+> Task :feature:settings:mergeDebugAssets UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :core:data:processDebugJavaRes UP-TO-DATE
+> Task :core:model:processDebugJavaRes UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:network:processDebugJavaRes UP-TO-DATE
+> Task :core:playback:processDebugJavaRes UP-TO-DATE
+> Task :core:ui:processDebugJavaRes UP-TO-DATE
+> Task :feature:auth:processDebugJavaRes UP-TO-DATE
+> Task :feature:library:processDebugJavaRes UP-TO-DATE
+> Task :feature:player:processDebugJavaRes UP-TO-DATE
+> Task :feature:settings:processDebugJavaRes UP-TO-DATE
+> Task :core:data:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:hiltAggregateDepsDebug UP-TO-DATE
+> Task :app:hiltJavaCompileDebug UP-TO-DATE
+> Task :app:transformDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:bundleDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:transformDebugUnitTestClassesWithAsm UP-TO-DATE
+> Task :core:data:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:data:kspDebugUnitTestKotlin FROM-CACHE
+> Task :core:data:compileDebugUnitTestKotlin FROM-CACHE
+> Task :core:data:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:data:compileDebugUnitTestJavaWithJavac NO-SOURCE
+
+> Task :app:testDebugUnitTest
+Picked up _JAVA_OPTIONS: -Djava.io.tmpdir=/home/tyrknay/.gradle-tmp
+
+> Task :core:data:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :core:data:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :core:data:processDebugUnitTestJavaRes
+> Task :core:data:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :core:data:testDebugUnitTest FROM-CACHE
+> Task :core:model:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:model:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:model:compileDebugUnitTestKotlin FROM-CACHE
+> Task :core:model:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:model:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:model:processDebugUnitTestJavaRes
+> Task :core:model:testDebugUnitTest FROM-CACHE
+> Task :core:network:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:network:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:network:kspDebugUnitTestKotlin FROM-CACHE
+> Task :core:network:compileDebugUnitTestKotlin FROM-CACHE
+> Task :core:network:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:network:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:network:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :core:network:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :core:network:processDebugUnitTestJavaRes
+> Task :core:network:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :core:network:testDebugUnitTest FROM-CACHE
+> Task :core:playback:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:playback:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:playback:kspDebugUnitTestKotlin NO-SOURCE
+> Task :core:playback:compileDebugUnitTestKotlin NO-SOURCE
+> Task :core:playback:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:playback:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:playback:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :core:playback:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :core:playback:processDebugUnitTestJavaRes NO-SOURCE
+> Task :core:playback:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :core:playback:testDebugUnitTest NO-SOURCE
+> Task :core:ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :core:ui:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:ui:compileDebugUnitTestKotlin NO-SOURCE
+> Task :core:ui:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :core:ui:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:ui:processDebugUnitTestJavaRes NO-SOURCE
+> Task :core:ui:testDebugUnitTest NO-SOURCE
+> Task :feature:auth:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:auth:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:auth:kspDebugUnitTestKotlin FROM-CACHE
+> Task :feature:auth:compileDebugUnitTestKotlin FROM-CACHE
+> Task :feature:auth:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:auth:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:auth:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :feature:auth:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :feature:auth:processDebugUnitTestJavaRes
+> Task :feature:auth:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :feature:auth:testDebugUnitTest FROM-CACHE
+> Task :feature:library:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:library:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:library:kspDebugUnitTestKotlin NO-SOURCE
+> Task :feature:library:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:library:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:library:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:library:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :feature:library:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :feature:library:processDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:library:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :feature:library:testDebugUnitTest NO-SOURCE
+> Task :feature:player:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:player:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:player:kspDebugUnitTestKotlin NO-SOURCE
+> Task :feature:player:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:player:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:player:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:player:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :feature:player:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :feature:player:processDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:player:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :feature:player:testDebugUnitTest NO-SOURCE
+> Task :feature:settings:preDebugUnitTestBuild UP-TO-DATE
+> Task :feature:settings:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :feature:settings:kspDebugUnitTestKotlin NO-SOURCE
+> Task :feature:settings:compileDebugUnitTestKotlin NO-SOURCE
+> Task :feature:settings:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :feature:settings:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :feature:settings:hiltAggregateDepsDebugUnitTest FROM-CACHE
+> Task :feature:settings:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :feature:settings:processDebugUnitTestJavaRes NO-SOURCE
+> Task :feature:settings:transformDebugUnitTestClassesWithAsm FROM-CACHE
+> Task :feature:settings:testDebugUnitTest NO-SOURCE
+> Task :core:data:checkDebugAarMetadata
+> Task :core:data:mergeDebugJniLibFolders
+> Task :core:data:mergeDebugNativeLibs NO-SOURCE
+> Task :core:data:stripDebugDebugSymbols NO-SOURCE
+> Task :core:data:copyDebugJniLibsProjectAndLocalJars
+> Task :core:data:extractDebugAnnotations FROM-CACHE
+> Task :core:data:extractDeepLinksForAarDebug FROM-CACHE
+> Task :core:data:mergeDebugGeneratedProguardFiles
+> Task :core:data:mergeDebugConsumerProguardFiles
+> Task :core:data:prepareDebugArtProfile
+> Task :core:data:prepareLintJarForPublish
+> Task :core:data:mergeDebugJavaResource
+> Task :core:data:syncDebugLibJars FROM-CACHE
+> Task :core:data:bundleDebugLocalLintAar
+> Task :core:playback:checkDebugAarMetadata
+> Task :core:playback:mergeDebugJniLibFolders
+> Task :core:playback:mergeDebugNativeLibs NO-SOURCE
+> Task :core:playback:stripDebugDebugSymbols NO-SOURCE
+> Task :core:playback:copyDebugJniLibsProjectAndLocalJars
+> Task :core:playback:extractDebugAnnotations FROM-CACHE
+> Task :core:playback:extractDeepLinksForAarDebug FROM-CACHE
+> Task :core:playback:mergeDebugGeneratedProguardFiles
+> Task :core:playback:mergeDebugConsumerProguardFiles
+> Task :core:playback:prepareDebugArtProfile
+> Task :core:playback:prepareLintJarForPublish
+> Task :core:playback:mergeDebugJavaResource
+> Task :core:playback:syncDebugLibJars FROM-CACHE
+> Task :core:playback:bundleDebugLocalLintAar
+> Task :core:ui:checkDebugAarMetadata
+> Task :core:ui:mergeDebugJniLibFolders
+> Task :core:ui:mergeDebugNativeLibs NO-SOURCE
+> Task :core:ui:stripDebugDebugSymbols NO-SOURCE
+> Task :core:ui:copyDebugJniLibsProjectAndLocalJars
+> Task :core:ui:extractDebugAnnotations FROM-CACHE
+> Task :core:ui:extractDeepLinksForAarDebug FROM-CACHE
+> Task :core:ui:mergeDebugGeneratedProguardFiles
+> Task :core:ui:mergeDebugConsumerProguardFiles
+> Task :core:ui:prepareDebugArtProfile
+> Task :core:ui:prepareLintJarForPublish
+> Task :core:ui:mergeDebugJavaResource
+> Task :core:ui:syncDebugLibJars FROM-CACHE
+> Task :core:ui:bundleDebugLocalLintAar
+> Task :core:model:checkDebugAarMetadata
+> Task :core:model:mergeDebugJniLibFolders
+> Task :core:model:mergeDebugNativeLibs NO-SOURCE
+> Task :core:model:stripDebugDebugSymbols NO-SOURCE
+> Task :core:model:copyDebugJniLibsProjectAndLocalJars
+> Task :core:model:extractDebugAnnotations FROM-CACHE
+> Task :core:model:extractDeepLinksForAarDebug FROM-CACHE
+> Task :core:model:mergeDebugGeneratedProguardFiles
+> Task :core:model:mergeDebugConsumerProguardFiles
+> Task :core:model:prepareDebugArtProfile
+> Task :core:model:prepareLintJarForPublish
+> Task :core:model:mergeDebugJavaResource
+> Task :core:model:syncDebugLibJars FROM-CACHE
+> Task :core:model:bundleDebugLocalLintAar
+> Task :core:network:checkDebugAarMetadata
+> Task :core:network:mergeDebugJniLibFolders
+> Task :core:network:mergeDebugNativeLibs NO-SOURCE
+> Task :core:network:stripDebugDebugSymbols NO-SOURCE
+> Task :core:network:copyDebugJniLibsProjectAndLocalJars
+> Task :core:network:extractDebugAnnotations FROM-CACHE
+> Task :core:network:extractDeepLinksForAarDebug FROM-CACHE
+> Task :core:network:mergeDebugGeneratedProguardFiles
+> Task :core:network:mergeDebugConsumerProguardFiles
+> Task :core:network:prepareDebugArtProfile
+> Task :core:network:prepareLintJarForPublish
+> Task :core:network:mergeDebugJavaResource
+> Task :core:network:syncDebugLibJars FROM-CACHE
+> Task :core:network:bundleDebugLocalLintAar
+> Task :feature:auth:checkDebugAarMetadata
+> Task :feature:auth:mergeDebugJniLibFolders
+> Task :feature:auth:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:auth:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:auth:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:auth:extractDebugAnnotations FROM-CACHE
+> Task :feature:auth:extractDeepLinksForAarDebug FROM-CACHE
+> Task :feature:auth:mergeDebugGeneratedProguardFiles
+> Task :feature:auth:mergeDebugConsumerProguardFiles
+> Task :feature:auth:prepareDebugArtProfile
+> Task :feature:auth:prepareLintJarForPublish
+> Task :feature:auth:mergeDebugJavaResource
+> Task :feature:auth:syncDebugLibJars FROM-CACHE
+> Task :feature:auth:bundleDebugLocalLintAar
+> Task :feature:library:checkDebugAarMetadata
+> Task :feature:library:mergeDebugJniLibFolders
+> Task :feature:library:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:library:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:library:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:library:extractDebugAnnotations FROM-CACHE
+> Task :feature:library:extractDeepLinksForAarDebug FROM-CACHE
+> Task :feature:library:mergeDebugGeneratedProguardFiles
+> Task :feature:library:mergeDebugConsumerProguardFiles
+> Task :feature:library:prepareDebugArtProfile
+> Task :feature:library:prepareLintJarForPublish
+> Task :feature:library:mergeDebugJavaResource
+> Task :feature:library:syncDebugLibJars FROM-CACHE
+> Task :feature:library:bundleDebugLocalLintAar
+> Task :feature:player:checkDebugAarMetadata
+> Task :feature:player:mergeDebugJniLibFolders
+> Task :feature:player:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:player:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:player:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:player:extractDebugAnnotations FROM-CACHE
+> Task :feature:player:extractDeepLinksForAarDebug FROM-CACHE
+> Task :feature:player:mergeDebugGeneratedProguardFiles
+> Task :feature:player:mergeDebugConsumerProguardFiles
+> Task :feature:player:prepareDebugArtProfile
+> Task :feature:player:prepareLintJarForPublish
+> Task :feature:player:mergeDebugJavaResource
+> Task :feature:player:syncDebugLibJars FROM-CACHE
+> Task :feature:player:bundleDebugLocalLintAar
+> Task :feature:settings:checkDebugAarMetadata
+> Task :feature:settings:mergeDebugJniLibFolders
+> Task :feature:settings:mergeDebugNativeLibs NO-SOURCE
+> Task :feature:settings:stripDebugDebugSymbols NO-SOURCE
+> Task :feature:settings:copyDebugJniLibsProjectAndLocalJars
+> Task :feature:settings:extractDebugAnnotations FROM-CACHE
+> Task :feature:settings:extractDeepLinksForAarDebug FROM-CACHE
+> Task :feature:settings:mergeDebugGeneratedProguardFiles
+> Task :feature:settings:mergeDebugConsumerProguardFiles
+> Task :feature:settings:prepareDebugArtProfile
+> Task :feature:settings:prepareLintJarForPublish
+> Task :feature:settings:mergeDebugJavaResource
+> Task :feature:settings:syncDebugLibJars FROM-CACHE
+> Task :feature:settings:bundleDebugLocalLintAar
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:data:createFullJarDebug
+> Task :core:data:writeDebugLintModelMetadata
+> Task :core:model:createFullJarDebug
+> Task :core:model:writeDebugLintModelMetadata
+> Task :core:network:createFullJarDebug
+> Task :core:network:writeDebugLintModelMetadata
+> Task :core:playback:createFullJarDebug
+> Task :core:playback:writeDebugLintModelMetadata
+> Task :core:ui:createFullJarDebug
+> Task :core:ui:writeDebugLintModelMetadata
+> Task :feature:auth:createFullJarDebug
+> Task :feature:auth:writeDebugLintModelMetadata
+> Task :feature:library:createFullJarDebug
+> Task :feature:library:writeDebugLintModelMetadata
+> Task :feature:player:createFullJarDebug
+> Task :feature:player:writeDebugLintModelMetadata
+> Task :feature:settings:createFullJarDebug
+> Task :feature:settings:writeDebugLintModelMetadata
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:extractProguardFiles
+> Task :core:data:extractProguardFiles
+> Task :core:model:extractProguardFiles
+> Task :core:model:generateDebugLintModel
+> Task :core:network:extractProguardFiles
+> Task :core:network:generateDebugLintModel
+> Task :core:data:generateDebugLintModel
+> Task :core:playback:extractProguardFiles
+> Task :core:playback:generateDebugLintModel
+> Task :core:ui:extractProguardFiles
+> Task :core:ui:generateDebugLintModel
+> Task :feature:auth:extractProguardFiles
+> Task :feature:auth:generateDebugLintModel
+> Task :feature:library:extractProguardFiles
+> Task :feature:library:generateDebugLintModel
+> Task :feature:player:extractProguardFiles
+> Task :feature:player:generateDebugLintModel
+> Task :feature:settings:extractProguardFiles
+> Task :feature:settings:generateDebugLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :core:model:lintAnalyzeDebug FROM-CACHE
+> Task :core:network:lintAnalyzeDebug FROM-CACHE
+> Task :core:data:lintAnalyzeDebug FROM-CACHE
+> Task :core:playback:lintAnalyzeDebug FROM-CACHE
+> Task :core:ui:lintAnalyzeDebug FROM-CACHE
+> Task :feature:auth:lintAnalyzeDebug FROM-CACHE
+> Task :feature:library:lintAnalyzeDebug FROM-CACHE
+> Task :feature:player:lintAnalyzeDebug FROM-CACHE
+> Task :feature:settings:lintAnalyzeDebug FROM-CACHE
+> Task :app:lintAnalyzeDebug FROM-CACHE
+> Task :app:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :core:data:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:data:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:data:generateDebugAndroidTestLintModel
+> Task :core:data:generateDebugUnitTestLintModel
+> Task :core:data:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:data:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:model:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:model:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:model:generateDebugAndroidTestLintModel
+> Task :core:model:generateDebugUnitTestLintModel
+> Task :core:model:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:model:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:network:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:network:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:network:generateDebugAndroidTestLintModel
+> Task :core:network:generateDebugUnitTestLintModel
+> Task :core:network:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:network:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:playback:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:playback:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:playback:generateDebugAndroidTestLintModel
+> Task :core:playback:generateDebugUnitTestLintModel
+> Task :core:playback:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:playback:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:ui:preDebugAndroidTestBuild UP-TO-DATE
+> Task :core:ui:generateDebugAndroidTestResValues FROM-CACHE
+> Task :core:ui:generateDebugAndroidTestLintModel
+> Task :core:ui:generateDebugUnitTestLintModel
+> Task :core:ui:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :core:ui:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :feature:auth:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:auth:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:auth:generateDebugAndroidTestLintModel
+> Task :feature:auth:generateDebugUnitTestLintModel
+> Task :feature:auth:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :feature:auth:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :feature:library:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:library:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:library:generateDebugAndroidTestLintModel
+> Task :feature:library:generateDebugUnitTestLintModel
+> Task :feature:library:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :feature:library:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :feature:player:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:player:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:player:generateDebugAndroidTestLintModel
+> Task :feature:player:generateDebugUnitTestLintModel
+> Task :feature:player:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :feature:player:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :feature:settings:preDebugAndroidTestBuild UP-TO-DATE
+> Task :feature:settings:generateDebugAndroidTestResValues FROM-CACHE
+> Task :feature:settings:generateDebugAndroidTestLintModel
+> Task :feature:settings:generateDebugUnitTestLintModel
+> Task :feature:settings:lintAnalyzeDebugAndroidTest FROM-CACHE
+> Task :feature:settings:lintAnalyzeDebugUnitTest FROM-CACHE
+> Task :core:data:generateDebugLintReportModel
+> Task :core:data:lintReportDebug
+> Task :core:data:lintDebug
+> Task :core:data:lint
+> Task :core:model:generateDebugLintReportModel
+> Task :core:model:lintReportDebug
+> Task :core:model:lintDebug
+> Task :core:model:lint
+> Task :core:network:generateDebugLintReportModel
+> Task :core:network:lintReportDebug
+> Task :core:network:lintDebug
+> Task :core:network:lint
+> Task :core:playback:generateDebugLintReportModel
+> Task :core:playback:lintReportDebug
+> Task :core:playback:lintDebug
+> Task :core:playback:lint
+> Task :core:ui:generateDebugLintReportModel
+
+> Task :core:ui:lintReportDebug
+Wrote HTML report to file:///home/tyrknay/musicplayer/core/ui/build/reports/lint-results-debug.html
+
+> Task :core:ui:lintDebug
+> Task :core:ui:lint
+> Task :feature:auth:generateDebugLintReportModel
+> Task :feature:auth:lintReportDebug
+> Task :feature:auth:lintDebug
+> Task :feature:auth:lint
+> Task :feature:library:generateDebugLintReportModel
+
+> Task :feature:library:lintReportDebug
+Wrote HTML report to file:///home/tyrknay/musicplayer/feature/library/build/reports/lint-results-debug.html
+
+> Task :feature:library:lintDebug
+> Task :feature:library:lint
+> Task :feature:player:generateDebugLintReportModel
+
+> Task :feature:player:lintReportDebug
+Wrote HTML report to file:///home/tyrknay/musicplayer/feature/player/build/reports/lint-results-debug.html
+
+> Task :feature:player:lintDebug
+> Task :feature:player:lint
+> Task :feature:settings:generateDebugLintReportModel
+
+> Task :feature:settings:lintReportDebug
+Wrote HTML report to file:///home/tyrknay/musicplayer/feature/settings/build/reports/lint-results-debug.html
+
+> Task :feature:settings:lintDebug
+> Task :feature:settings:lint
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///home/tyrknay/musicplayer/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+> Task :app:lint
+
+BUILD SUCCESSFUL in 2m 49s
+494 actionable tasks: 175 executed, 109 from cache, 210 up-to-date
+Configuration cache entry stored.
