@@ -52,7 +52,7 @@ fun QueueSheet(
     onMove: (Int, Int) -> Unit,
     onRemove: (Int) -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var dragIndex by remember { mutableIntStateOf(-1) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val itemHeightPx = with(LocalDensity.current) { 64.dp.toPx() }
@@ -70,7 +70,7 @@ fun QueueSheet(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = "${state.queue.size}",
+                    text = "${state.queue.size} · ${state.queue.sumOf { it.durationMs }.toDurationLabel()}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -93,6 +93,7 @@ fun QueueSheet(
                                 .height(64.dp)
                                 .zIndex(if (isDragging) 1f else 0f)
                                 .graphicsLayer { translationY = if (isDragging) dragOffset else 0f }
+                                .animateItem()
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
