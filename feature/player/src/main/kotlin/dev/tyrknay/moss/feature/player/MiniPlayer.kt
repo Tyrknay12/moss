@@ -16,10 +16,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -88,6 +93,7 @@ fun MiniPlayerContent(
             .graphicsLayer {
                 translationX = dragX
                 translationY = dragY
+                alpha = (1f - (kotlin.math.abs(dragX) + kotlin.math.abs(dragY)) / 1200f).coerceIn(0.35f, 1f)
             }
             .pointerInput(current.id) {
                 var totalX = 0f
@@ -127,12 +133,18 @@ fun MiniPlayerContent(
                 )
             }
             .clickable(onClick = onOpen),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 8.dp,
     ) {
         Column {
             val duration = durationMs.coerceAtLeast(1)
+            val progress by animateFloatAsState(
+                targetValue = (positionMs.toFloat() / duration).coerceIn(0f, 1f),
+                animationSpec = tween(400),
+                label = "miniProgress",
+            )
             LinearProgressIndicator(
-                progress = { (positionMs.toFloat() / duration).coerceIn(0f, 1f) },
+                progress = { progress },
                 modifier = Modifier.fillMaxWidth().height(2.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -146,7 +158,10 @@ fun MiniPlayerContent(
                 CoverArt(
                     url = current.artworkUri,
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier
+                        .size(52.dp)
+                        .shadow(6.dp, RoundedCornerShape(10.dp)),
+                    shape = RoundedCornerShape(10.dp),
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -164,10 +179,18 @@ fun MiniPlayerContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                IconButton(onClick = onPlayPause) {
+                FilledIconButton(
+                    onClick = onPlayPause,
+                    modifier = Modifier.size(44.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }
