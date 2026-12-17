@@ -80,6 +80,7 @@ class MossPlaybackService : MediaLibraryService() {
     private var mediaSession: MediaLibrarySession? = null
     private var castContext: CastContext? = null
     private var castPlayer: CastPlayer? = null
+    private var castSessionListener: SessionManagerListener<CastSession>? = null
     private var saveQueueJob: Job? = null
     private var scrobbleJob: Job? = null
     private var startedScrobbleFor: String? = null
@@ -166,6 +167,10 @@ class MossPlaybackService : MediaLibraryService() {
         crossfadeJob?.cancel()
         abandonAudioFocus()
         scope.cancel()
+        castSessionListener?.let { listener ->
+            castContext?.sessionManager?.removeSessionManagerListener(listener, CastSession::class.java)
+        }
+        castSessionListener = null
         castPlayer?.release()
         castPlayer = null
         mediaSession?.run { release() }
@@ -188,22 +193,26 @@ class MossPlaybackService : MediaLibraryService() {
             override fun onSessionResumeFailed(session: CastSession, error: Int) = Unit
             override fun onSessionSuspended(session: CastSession, reason: Int) = Unit
         }
+        castSessionListener = listener
         castContext?.sessionManager?.addSessionManagerListener(listener, CastSession::class.java)
     }
 
     private fun startCasting() {
         val context = castContext ?: return
         if (castPlayer != null) return
+        crossfadeJob?.cancel()
         scope.launch {
-            val castItems = buildCastItems()
-            if (castItems.isEmpty()) return@launch
-            val cp = CastPlayer(context)
-            cp.setMediaItems(castItems, player.currentMediaItemIndex, player.currentPosition)
-            cp.prepare()
-            cp.playWhenReady = player.playWhenReady
-            castPlayer = cp
-            mediaSession?.setPlayer(cp)
-            player.pause()
+            runCatching {
+                val castItems = buildCastItems()
+                if (castItems.isEmpty()) return@launch
+                val cp = CastPlayer(context)
+                cp.setMediaItems(castItems, player.currentMediaItemIndex, player.currentPosition)
+                cp.prepare()
+                cp.playWhenReady = player.playWhenReady
+                castPlayer = cp
+                mediaSession?.setPlayer(cp)
+                player.pause()
+            }.onFailure { Timber.w(it, "Cast start failed") }
         }
     }
 
@@ -272,16 +281,20 @@ class MossPlaybackService : MediaLibraryService() {
                     AudioManager.AUDIOFOCUS_LOSS -> {
                         resumeOnFocusGain = false
                         player.pause()
+                        standby.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                         resumeOnFocusGain = player.playWhenReady
                         player.pause()
+                        standby.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                         player.volume = 0.2f
+                        standby.volume = 0.2f
                     }
                     AudioManager.AUDIOFOCUS_GAIN -> {
                         applyVolume()
+                        standby.volume = 1f
                         if (resumeOnFocusGain) player.play()
                     }
                 }
@@ -324,28 +337,44 @@ class MossPlaybackService : MediaLibraryService() {
             val items = (0 until old.mediaItemCount).map { old.getMediaItemAt(it) }
             Timber.d("Crossfade start in %d ms", remainingMs)
             old.pauseAtEndOfMediaItems = true
-            next.volume = 0f
-            next.setMediaItems(items, nextIndex, 0)
-            next.prepare()
-            next.play()
-            val steps = 20
-            val stepMs = (remainingMs / steps).coerceAtLeast(20)
-            for (step in 1..steps) {
-                old.volume = (1f - step.toFloat() / steps).coerceIn(0f, 1f)
-                next.volume = (step.toFloat() / steps).coerceIn(0f, 1f)
-                delay(stepMs)
+            var swapped = false
+            try {
+                next.volume = 0f
+                next.setMediaItems(items, nextIndex, 0)
+                next.prepare()
+                next.play()
+                val steps = 20
+                val stepMs = (remainingMs / steps).coerceAtLeast(20)
+                for (step in 1..steps) {
+                    if (castPlayer != null) return@launch
+                    old.volume = (1f - step.toFloat() / steps).coerceIn(0f, 1f)
+                    next.volume = (step.toFloat() / steps).coerceIn(0f, 1f)
+                    delay(stepMs)
+                }
+                if (castPlayer != null) return@launch
+                old.pause()
+                old.clearMediaItems()
+                old.removeListener(playerListener)
+                old.volume = 1f
+                old.pauseAtEndOfMediaItems = false
+                next.addListener(playerListener)
+                player = next
+                standby = old
+                mediaSession?.setPlayer(next)
+                swapped = true
+                applyReplayGain(next.currentMediaItem?.mediaId)
+                Timber.d("Crossfade complete")
+            } finally {
+                if (!swapped) {
+                    runCatching {
+                        next.pause()
+                        next.clearMediaItems()
+                    }
+                    next.volume = 1f
+                    old.pauseAtEndOfMediaItems = false
+                    old.volume = (userVolume * replayGainFactor).coerceIn(0f, 1f)
+                }
             }
-            old.pause()
-            old.clearMediaItems()
-            old.volume = 1f
-            old.pauseAtEndOfMediaItems = false
-            old.removeListener(playerListener)
-            next.addListener(playerListener)
-            player = next
-            standby = old
-            mediaSession?.setPlayer(next)
-            applyReplayGain(next.currentMediaItem?.mediaId)
-            Timber.d("Crossfade complete")
         }
     }
 
