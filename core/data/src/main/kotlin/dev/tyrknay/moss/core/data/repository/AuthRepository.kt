@@ -7,6 +7,7 @@ import dev.tyrknay.moss.core.model.ConnectionProfile
 import dev.tyrknay.moss.core.model.ServerInfo
 import dev.tyrknay.moss.core.network.PrivateAddressGuard
 import dev.tyrknay.moss.core.network.SubsonicApi
+import dev.tyrknay.moss.core.network.SubsonicError
 import dev.tyrknay.moss.core.network.SubsonicException
 import dev.tyrknay.moss.core.network.SubsonicSession
 import dev.tyrknay.moss.core.network.SubsonicSessionStore
@@ -75,6 +76,11 @@ class AuthRepository @Inject constructor(
             )
         } catch (e: SubsonicException) {
             Timber.i("Server unavailable during restore: %s", e.code)
+            if (e.code == SubsonicError.WRONG_CREDENTIALS) {
+                credentialStore.clear()
+                sessionStore.clear()
+                _state.value = AuthState.LoggedOut
+            }
         }
     }
 
