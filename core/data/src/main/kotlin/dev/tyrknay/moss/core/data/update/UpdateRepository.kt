@@ -118,8 +118,12 @@ class UpdateRepository @Inject constructor(
             val part = File(dir, "moss-${info.versionCode}.apk.part")
             val target = File(dir, "moss-${info.versionCode}.apk")
             if (target.exists()) {
-                _state.value = UpdateState.ReadyToInstall(target, info)
-                return@launch
+                val valid = info.sha256.isNullOrBlank() || sha256(target).equals(info.sha256, ignoreCase = true)
+                if (valid) {
+                    _state.value = UpdateState.ReadyToInstall(target, info)
+                    return@launch
+                }
+                target.delete()
             }
             try {
                 val url = info.apkUrl.toHttpUrlOrNull() ?: error("Invalid APK URL")
@@ -179,6 +183,8 @@ class UpdateRepository @Inject constructor(
     }
 
     fun reset() {
+        downloadJob?.cancel()
+        downloadJob = null
         _state.value = UpdateState.Idle
     }
 

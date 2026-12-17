@@ -555,7 +555,11 @@ private fun UpdateSection(
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
-                Button(onClick = { onInstall(state.file) }) {
+                Button(
+                    onClick = {
+                        if (state.file.exists()) onInstall(state.file) else onReset()
+                    },
+                ) {
                     Text(stringResource(R.string.settings_update_install))
                 }
             }
