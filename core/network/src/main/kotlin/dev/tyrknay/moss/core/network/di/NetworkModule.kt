@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.tyrknay.moss.core.network.SubsonicAuthInterceptor
 import dev.tyrknay.moss.core.network.SubsonicSessionStore
+import dev.tyrknay.moss.core.network.RetryOnTimeoutInterceptor
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -29,6 +30,7 @@ object NetworkModule {
     fun provideOkHttpClient(sessionStore: SubsonicSessionStore): OkHttpClient =
         OkHttpClient.Builder()
             .addInterceptor(SubsonicAuthInterceptor(sessionStore))
+            .addInterceptor(RetryOnTimeoutInterceptor())
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

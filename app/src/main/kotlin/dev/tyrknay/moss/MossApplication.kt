@@ -6,6 +6,11 @@ import androidx.work.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import dagger.hilt.android.HiltAndroidApp
+import dev.tyrknay.moss.core.data.connectivity.ConnectivityObserver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.asCoroutineDispatcher
 import okhttp3.OkHttpClient
 import timber.log.Timber
@@ -21,6 +26,11 @@ class MossApplication : Application(), Configuration.Provider, ImageLoaderFactor
 
     @Inject
     lateinit var okHttpClient: OkHttpClient
+
+    @Inject
+    lateinit var connectivityObserver: ConnectivityObserver
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val imageExecutor = Executors.newFixedThreadPool(2)
 
@@ -45,6 +55,14 @@ class MossApplication : Application(), Configuration.Provider, ImageLoaderFactor
 
     override fun onCreate() {
         super.onCreate()
+        // VPN bring-up and Wi-Fi/cellular switches leave dead sockets in the
+        // OkHttp pool; dropping them makes the next request reconnect.
+        scope.launch {
+            connectivityObserver.networkChanges.collect {
+                okHttpClient.connectionPool.evictAll()
+                okHttpClient.dispatcher.cancelAll()
+            }
+        }
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }

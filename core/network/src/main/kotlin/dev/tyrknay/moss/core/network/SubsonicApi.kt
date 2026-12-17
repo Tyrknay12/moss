@@ -324,6 +324,7 @@ class SubsonicApi @Inject constructor(
         val urlBuilder = baseUrl(method)
         if (!usePost) params.forEach { (key, value) -> urlBuilder.addQueryParameter(key, value) }
         val requestBuilder = Request.Builder().url(urlBuilder.build())
+        if (!usePost) requestBuilder.header(RetryOnTimeoutInterceptor.RETRY_HEADER, "1")
         if (usePost) {
             val body = FormBody.Builder().apply {
                 params.forEach { (key, value) -> add(key, value) }
@@ -359,7 +360,14 @@ class SubsonicApi @Inject constructor(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: IOException) {
-            Timber.w(e, "Network failure for %s", method)
+            Timber.w(
+                e,
+                "Network failure for %s (%s: %s) at %s",
+                method,
+                e.javaClass.simpleName,
+                e.message,
+                sessionStore.session?.serverUrl?.host,
+            )
             throw SubsonicException(SubsonicError.NETWORK, "Network error", e)
         } catch (e: Exception) {
             Timber.w(e, "Invalid response for %s", method)
