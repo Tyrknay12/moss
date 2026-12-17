@@ -469,6 +469,21 @@ class MossPlaybackService : MediaLibraryService() {
     }
 
     private inner class SessionCallback : MediaLibrarySession.Callback {
+        override fun onConnect(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ): MediaSession.ConnectionResult {
+            val allowed = controller.packageName == packageName ||
+                controller.isTrusted ||
+                controller.packageName in CAR_CONTROLLERS
+            return if (allowed) {
+                MediaSession.ConnectionResult.AcceptedResultBuilder(session).build()
+            } else {
+                Timber.w("Rejecting media controller %s", controller.packageName)
+                MediaSession.ConnectionResult.reject()
+            }
+        }
+
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -610,5 +625,12 @@ class MossPlaybackService : MediaLibraryService() {
     private companion object {
         const val SAVE_QUEUE_DEBOUNCE_MS = 5_000L
         const val ROOT_ID = "root"
+        val CAR_CONTROLLERS = setOf(
+            "com.google.android.projection.gearhead",
+            "com.google.android.gms",
+            "com.google.android.googlequicksearchbox",
+            "com.android.bluetooth",
+            "com.android.systemui",
+        )
     }
 }
