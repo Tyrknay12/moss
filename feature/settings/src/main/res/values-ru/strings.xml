@@ -33,7 +33,6 @@
     <string name="settings_cache_size">Занято %1$s</string>
     <string name="settings_clear_cache">Очистить кеш стрима</string>
     <string name="settings_downloads">Загрузки</string>
-    <string name="settings_downloads_summary">%1$d файлов · %2$s</string>
     <string name="settings_remove_downloads">Удалить все загрузки</string>
     <string name="settings_wifi_only">Скачивать только по Wi-Fi</string>
     <string name="settings_backup">Резервная копия</string>
@@ -84,4 +83,10 @@
     <string name="settings_crossfade">Кроссфейд</string>
     <string name="settings_crossfade_off">Выкл.</string>
     <string name="settings_crossfade_value">%1$d с</string>
+    <plurals name="settings_downloads_summary">
+        <item quantity="one">%1$d файл · %2$s</item>
+        <item quantity="few">%1$d файла · %2$s</item>
+        <item quantity="many">%1$d файлов · %2$s</item>
+        <item quantity="other">%1$d файла · %2$s</item>
+    </plurals>
 </resources>

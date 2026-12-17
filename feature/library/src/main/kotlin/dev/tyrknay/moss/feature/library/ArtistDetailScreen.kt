@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -136,7 +137,7 @@ fun ArtistDetailScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(artist.name, style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            text = stringResource(R.string.library_album_count, artist.albumCount),
+                            text = pluralStringResource(R.plurals.library_album_count, artist.albumCount, artist.albumCount),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

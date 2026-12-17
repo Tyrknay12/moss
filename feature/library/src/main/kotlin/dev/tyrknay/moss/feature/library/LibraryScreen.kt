@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -351,7 +352,7 @@ private fun ArtistsTab(
                 Column(Modifier.weight(1f)) {
                     Text(artist.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        text = stringResource(R.string.library_album_count, artist.albumCount),
+                        text = pluralStringResource(R.plurals.library_album_count, artist.albumCount, artist.albumCount),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -390,7 +391,7 @@ private fun DownloadedTab(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.library_downloaded_count, songs.size),
+                    text = pluralStringResource(R.plurals.library_downloaded_count, songs.size, songs.size),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )

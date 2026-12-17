@@ -52,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -311,7 +312,7 @@ fun SettingsScreen(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.settings_downloads_summary, downloadedCount, downloadedBytes.toSizeLabel()),
+                        text = pluralStringResource(R.plurals.settings_downloads_summary, downloadedCount, downloadedCount, downloadedBytes.toSizeLabel()),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
