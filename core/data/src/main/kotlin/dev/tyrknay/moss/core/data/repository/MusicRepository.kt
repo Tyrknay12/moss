@@ -135,6 +135,9 @@ class MusicRepository @Inject constructor(
 
     suspend fun cachedSong(id: String): Song? = songDao.getById(id)?.toDomain()
 
+    suspend fun albums(type: AlbumListType, size: Int = 100, offset: Int = 0): List<Album> =
+        api.getAlbumList2(type, size = size, offset = offset).also { cacheAlbums(it) }
+
     suspend fun randomAlbums(size: Int = 20): List<Album> =
         api.getAlbumList2(AlbumListType.Random, size = size).also { cacheAlbums(it) }
 

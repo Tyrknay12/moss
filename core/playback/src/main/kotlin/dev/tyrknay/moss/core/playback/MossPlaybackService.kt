@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
@@ -14,16 +15,22 @@ import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import dev.tyrknay.moss.core.data.download.DownloadRepository
 import dev.tyrknay.moss.core.data.prefs.SettingsRepository
 import dev.tyrknay.moss.core.data.repository.MusicRepository
 import dev.tyrknay.moss.core.model.AppSettings
+import dev.tyrknay.moss.core.model.AlbumListType
 import dev.tyrknay.moss.core.model.DownloadState
+import dev.tyrknay.moss.core.model.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +48,7 @@ import kotlin.math.min
 
 @OptIn(UnstableApi::class)
 @AndroidEntryPoint
-class MossPlaybackService : MediaSessionService() {
+class MossPlaybackService : MediaLibraryService() {
 
     @Inject lateinit var streamCache: StreamCache
     @Inject lateinit var settingsRepository: SettingsRepository
@@ -54,7 +61,7 @@ class MossPlaybackService : MediaSessionService() {
     private val downloadedFiles = ConcurrentHashMap<String, String>()
 
     private lateinit var player: ExoPlayer
-    private var mediaSession: MediaSession? = null
+    private var mediaSession: MediaLibrarySession? = null
     private var saveQueueJob: Job? = null
     private var scrobbleJob: Job? = null
     private var startedScrobbleFor: String? = null
@@ -79,8 +86,7 @@ class MossPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
 
-        mediaSession = MediaSession.Builder(this, player)
-            .setCallback(SessionCallback())
+        mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
             .setBitmapLoader(bitmapLoader)
             .build()
 
@@ -125,7 +131,7 @@ class MossPlaybackService : MediaSessionService() {
         scope.launch { restoreQueueIfEmpty() }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaSession
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val currentPlayer = mediaSession?.player
@@ -236,7 +242,7 @@ class MossPlaybackService : MediaSessionService() {
         }
     }
 
-    private inner class SessionCallback : MediaSession.Callback {
+    private inner class SessionCallback : MediaLibrarySession.Callback {
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
@@ -245,7 +251,92 @@ class MossPlaybackService : MediaSessionService() {
             val resolved = mediaItems.map { item -> resolve(item) }.toMutableList()
             return Futures.immediateFuture(resolved)
         }
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> =
+            Futures.immediateFuture(LibraryResult.ofItem(rootItem(), params))
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val future = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
+            scope.launch {
+                val result = runCatching { childrenOf(parentId, page, pageSize) }
+                    .fold(
+                        onSuccess = { LibraryResult.ofItemList(ImmutableList.copyOf(it), params) },
+                        onFailure = {
+                            Timber.w(it, "Car browse failed for %s", parentId)
+                            LibraryResult.ofError(LibraryResult.RESULT_ERROR_UNKNOWN)
+                        },
+                    )
+                future.set(result)
+            }
+            return future
+        }
     }
+
+    private suspend fun childrenOf(parentId: String, page: Int, pageSize: Int): List<MediaItem> {
+        val settings = settingsRepository.settings.first()
+        fun songItem(song: Song) = song.toMediaItem(
+            streamUrl = musicRepository.streamUrl(song.id, settings.streamQuality),
+            artworkUrl = musicRepository.coverArtUrl(song.coverArtId, 320),
+        )
+        val all = when {
+            parentId == ROOT_ID -> listOf(
+                browseItem("albums", "Альбомы"),
+                browseItem("artists", "Исполнители"),
+                browseItem("playlists", "Плейлисты"),
+                browseItem("favorites", "Избранное"),
+            )
+            parentId == "albums" -> musicRepository.albums(AlbumListType.Alphabetical, size = 100).map(::albumItem)
+            parentId == "artists" -> musicRepository.artists().map(::artistItem)
+            parentId == "playlists" -> musicRepository.playlists().map(::playlistItem)
+            parentId == "favorites" -> musicRepository.starred().let { starred ->
+                starred.songs.map(::songItem) + starred.albums.map(::albumItem) + starred.artists.map(::artistItem)
+            }
+            parentId.startsWith("album:") ->
+                musicRepository.album(parentId.removePrefix("album:"))?.songs.orEmpty().map(::songItem)
+            parentId.startsWith("artist:") ->
+                musicRepository.artist(parentId.removePrefix("artist:"))?.albums.orEmpty().map(::albumItem)
+            parentId.startsWith("playlist:") ->
+                musicRepository.playlist(parentId.removePrefix("playlist:"))?.songs.orEmpty().map(::songItem)
+            else -> emptyList()
+        }
+        return if (pageSize > 0) all.drop(page * pageSize).take(pageSize) else all
+    }
+
+    private fun rootItem(): MediaItem = browseItem(ROOT_ID, "Moss")
+
+    private fun browseItem(id: String, title: String, subtitle: String? = null, artwork: String? = null): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(subtitle)
+                    .setArtworkUri(artwork?.let(Uri::parse))
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
+                    .build(),
+            )
+            .build()
+
+    private fun albumItem(album: dev.tyrknay.moss.core.model.Album): MediaItem =
+        browseItem("album:${album.id}", album.name, album.artist, musicRepository.coverArtUrl(album.coverArtId, 320))
+
+    private fun artistItem(artist: dev.tyrknay.moss.core.model.Artist): MediaItem =
+        browseItem("artist:${artist.id}", artist.name, null, musicRepository.coverArtUrl(artist.coverArtId, 320))
+
+    private fun playlistItem(playlist: dev.tyrknay.moss.core.model.Playlist): MediaItem =
+        browseItem("playlist:${playlist.id}", playlist.name, playlist.owner, musicRepository.coverArtUrl(playlist.coverArtId, 320))
 
     private fun resolve(item: MediaItem): MediaItem {
         val id = item.mediaId
@@ -257,5 +348,6 @@ class MossPlaybackService : MediaSessionService() {
 
     private companion object {
         const val SAVE_QUEUE_DEBOUNCE_MS = 5_000L
+        const val ROOT_ID = "root"
     }
 }
