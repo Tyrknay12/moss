@@ -77,4 +77,8 @@
     <string name="settings_update_permission_message">Android нужно разрешение на установку приложений из Moss.</string>
     <string name="settings_update_permission_open">Открыть настройки</string>
     <string name="action_retry">Повторить</string>
+    <string name="settings_precache">Фоновая предзагрузка</string>
+    <string name="settings_precache_desc">Кешировать часто слушаемые треки</string>
+    <string name="settings_precache_now">Предзагрузить сейчас</string>
+    <string name="settings_update_failed_generic">Не удалось проверить обновления.</string>
 </resources>

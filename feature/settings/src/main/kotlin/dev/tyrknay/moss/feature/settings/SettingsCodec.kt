@@ -25,6 +25,7 @@ object SettingsCodec {
         appendLine("replayGainEnabled=${settings.replayGainEnabled}")
         appendLine("lyricsOffsetMs=${settings.lyricsOffsetMs}")
         appendLine("updateFeedUrl=${settings.updateFeedUrl}")
+        appendLine("precacheEnabled=${settings.precacheEnabled}")
     }
 
     fun decode(text: String): AppSettings? {
@@ -48,6 +49,7 @@ object SettingsCodec {
             replayGainEnabled = map["replayGainEnabled"]?.toBooleanStrictOrNull() ?: defaults.replayGainEnabled,
             lyricsOffsetMs = map["lyricsOffsetMs"]?.toLongOrNull() ?: defaults.lyricsOffsetMs,
             updateFeedUrl = map["updateFeedUrl"].orEmpty(),
+            precacheEnabled = map["precacheEnabled"]?.toBooleanStrictOrNull() ?: defaults.precacheEnabled,
         )
     }
 }

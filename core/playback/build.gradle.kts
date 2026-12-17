@@ -34,6 +34,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    ksp(libs.androidx.hilt.compiler)
+    implementation(libs.hilt.work)
+    implementation(libs.work.runtime.ktx)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)

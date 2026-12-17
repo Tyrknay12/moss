@@ -43,6 +43,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val lyricsOffset = longPreferencesKey("lyrics_offset")
         val downloadConcurrency = intPreferencesKey("download_concurrency")
         val updateFeedUrl = stringPreferencesKey("update_feed_url")
+        val precache = booleanPreferencesKey("precache_enabled")
     }
 
     val settings: Flow<AppSettings> = dataStore.data
@@ -61,6 +62,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 lyricsOffsetMs = prefs[Keys.lyricsOffset] ?: 0L,
                 downloadConcurrency = prefs[Keys.downloadConcurrency] ?: 3,
                 updateFeedUrl = prefs[Keys.updateFeedUrl].orEmpty(),
+                precacheEnabled = prefs[Keys.precache] ?: true,
             )
         }
 
@@ -95,6 +97,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     suspend fun setReplayGainEnabled(enabled: Boolean) = put { it[Keys.replayGain] = enabled }
 
     suspend fun setLyricsOffset(offsetMs: Long) = put { it[Keys.lyricsOffset] = offsetMs }
+
+    suspend fun setPrecacheEnabled(enabled: Boolean) = put { it[Keys.precache] = enabled }
 
     suspend fun setUpdateFeedUrl(url: String) = put { it[Keys.updateFeedUrl] = url.trim() }
 

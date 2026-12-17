@@ -15,6 +15,7 @@ import dev.tyrknay.moss.core.model.AppTheme
 import dev.tyrknay.moss.core.model.DownloadQuality
 import dev.tyrknay.moss.core.model.StreamQuality
 import dev.tyrknay.moss.core.playback.StreamCache
+import dev.tyrknay.moss.core.playback.precache.PrecacheScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +31,7 @@ class SettingsViewModel @Inject constructor(
     private val downloadRepository: DownloadRepository,
     private val streamCache: StreamCache,
     private val updateRepository: UpdateRepository,
+    private val precacheScheduler: PrecacheScheduler,
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
@@ -73,6 +75,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setScrobble(enabled: Boolean) = viewModelScope.launch { settingsRepository.setScrobbleEnabled(enabled) }
 
+    fun setPrecacheEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setPrecacheEnabled(enabled) }
+
+    fun precacheNow() = precacheScheduler.runNow(settings.value.wifiOnlyDownloads)
+
     fun setReplayGain(enabled: Boolean) = viewModelScope.launch { settingsRepository.setReplayGainEnabled(enabled) }
 
     fun clearCache() {
@@ -114,6 +120,7 @@ class SettingsViewModel @Inject constructor(
             settingsRepository.setScrobbleEnabled(imported.scrobbleEnabled)
             settingsRepository.setReplayGainEnabled(imported.replayGainEnabled)
             settingsRepository.setLyricsOffset(imported.lyricsOffsetMs)
+            settingsRepository.setPrecacheEnabled(imported.precacheEnabled)
         }
         return true
     }

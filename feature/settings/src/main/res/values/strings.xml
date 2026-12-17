@@ -77,4 +77,8 @@
     <string name="settings_update_permission_message">Android needs your permission to install apps from Moss.</string>
     <string name="settings_update_permission_open">Open settings</string>
     <string name="action_retry">Retry</string>
+    <string name="settings_precache">Background preload</string>
+    <string name="settings_precache_desc">Cache tracks you listen to often</string>
+    <string name="settings_precache_now">Preload now</string>
+    <string name="settings_update_failed_generic">Could not check for updates.</string>
 </resources>

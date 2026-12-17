@@ -43,6 +43,9 @@ interface SongDao {
     @Query("SELECT s.* FROM songs s INNER JOIN downloads d ON d.songId = s.id ORDER BY d.updatedAt DESC")
     fun observeSongsWithDownloads(): Flow<List<SongEntity>>
 
+    @Query("SELECT * FROM songs WHERE starred = 1 OR COALESCE(playCount, 0) > 0 ORDER BY COALESCE(playCount, 0) DESC, title LIMIT :limit")
+    suspend fun mostPlayedOrStarred(limit: Int): List<SongEntity>
+
     @Query("DELETE FROM songs")
     suspend fun clear()
 

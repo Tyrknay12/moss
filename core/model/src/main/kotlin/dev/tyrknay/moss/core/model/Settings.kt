@@ -31,4 +31,5 @@ data class AppSettings(
     val lyricsOffsetMs: Long = 0,
     val downloadConcurrency: Int = 3,
     val updateFeedUrl: String = "",
+    val precacheEnabled: Boolean = true,
 )

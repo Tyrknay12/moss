@@ -310,6 +310,17 @@ fun SettingsScreen(
                 onCheckedChange = viewModel::setWifiOnly,
             )
         }
+        item {
+            SwitchRow(
+                title = stringResource(R.string.settings_precache),
+                subtitle = stringResource(R.string.settings_precache_desc),
+                checked = settings.precacheEnabled,
+                onCheckedChange = viewModel::setPrecacheEnabled,
+            )
+        }
+        item {
+            ActionRow(stringResource(R.string.settings_precache_now)) { viewModel.precacheNow() }
+        }
 
         item { SettingsSectionTitle(stringResource(R.string.settings_backup)) }
         item {
@@ -527,7 +538,7 @@ private fun UpdateSection(
             }
             is UpdateState.Failed -> Column {
                 Text(
-                    text = stringResource(R.string.settings_update_failed, state.message),
+                    text = stringResource(R.string.settings_update_failed_generic),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )

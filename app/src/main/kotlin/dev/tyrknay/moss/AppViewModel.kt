@@ -9,12 +9,14 @@ import dev.tyrknay.moss.core.data.repository.AuthRepository
 import dev.tyrknay.moss.core.data.repository.AuthState
 import dev.tyrknay.moss.core.data.update.UpdateInfo
 import dev.tyrknay.moss.core.data.update.UpdateRepository
+import dev.tyrknay.moss.core.playback.precache.PrecacheScheduler
 import dev.tyrknay.moss.core.data.update.UpdateState
 import dev.tyrknay.moss.core.model.AppSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -27,6 +29,7 @@ class AppViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     connectivityObserver: ConnectivityObserver,
     updateRepository: UpdateRepository,
+    precacheScheduler: PrecacheScheduler,
 ) : ViewModel() {
 
     val authState: StateFlow<AuthState> = authRepository.state
@@ -63,6 +66,14 @@ class AppViewModel @Inject constructor(
     }
 
     init {
+        viewModelScope.launch {
+            settingsRepository.settings
+                .map { it.precacheEnabled to it.wifiOnlyDownloads }
+                .distinctUntilChanged()
+                .collect { (enabled, wifiOnly) ->
+                    if (enabled) precacheScheduler.schedule(wifiOnly) else precacheScheduler.cancel()
+                }
+        }
         viewModelScope.launch {
             authRepository.restore()
             val settings = settingsRepository.settings.first()
