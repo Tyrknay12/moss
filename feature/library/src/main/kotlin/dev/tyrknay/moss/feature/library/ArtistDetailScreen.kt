@@ -40,6 +40,7 @@ import dev.tyrknay.moss.core.model.Artist
 import dev.tyrknay.moss.core.ui.component.AlbumCard
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -98,12 +99,19 @@ fun ArtistDetailScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     when {
         state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        state.artist == null -> EmptyState(
-            icon = Icons.Rounded.Person,
-            title = stringResource(R.string.home_error),
-            message = state.error.orEmpty(),
-            modifier = Modifier.fillMaxSize(),
-        )
+        state.artist == null -> Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                }
+            }
+            EmptyState(
+                icon = Icons.Rounded.Person,
+                title = stringResource(R.string.home_error),
+                message = genericErrorMessage(),
+                modifier = Modifier.weight(1f),
+            )
+        }
         else -> {
             val artist = state.artist ?: return
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {

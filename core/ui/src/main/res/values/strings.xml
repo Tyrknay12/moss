@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="album_unknown_title">Singles &amp; features</string>
+    <string name="error_generic">Could not load data. Check your connection.</string>
 </resources>

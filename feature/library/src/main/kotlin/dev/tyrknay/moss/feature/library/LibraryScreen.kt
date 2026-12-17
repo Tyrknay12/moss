@@ -62,6 +62,7 @@ import dev.tyrknay.moss.core.ui.component.AlbumCard
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
 import dev.tyrknay.moss.core.ui.component.ErrorState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.SongRow
 
 @Composable
@@ -82,6 +83,10 @@ fun LibraryScreen(
         R.string.library_tab_artists,
         R.string.library_tab_downloaded,
     )
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        viewModel.load()
+        onPauseOrDispose {}
+    }
     val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { tabs.size })
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
@@ -117,7 +122,7 @@ fun LibraryScreen(
         val error = state.error
         if (error != null && !state.loading) {
             ErrorState(
-                message = error,
+                message = genericErrorMessage(),
                 onRetry = viewModel::load,
                 retryLabel = stringResource(R.string.action_retry),
                 modifier = Modifier.weight(1f),

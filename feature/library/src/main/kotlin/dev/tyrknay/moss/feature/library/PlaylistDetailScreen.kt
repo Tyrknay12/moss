@@ -56,6 +56,7 @@ import dev.tyrknay.moss.core.model.Song
 import dev.tyrknay.moss.core.playback.SongActions
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.SongRow
 import dev.tyrknay.moss.core.ui.util.toDurationLabel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -179,7 +180,7 @@ fun PlaylistDetailScreen(
         state.playlist == null -> EmptyState(
             icon = Icons.AutoMirrored.Rounded.QueueMusic,
             title = stringResource(R.string.home_error),
-            message = state.error.orEmpty(),
+            message = genericErrorMessage(),
             action = { TextButton(onClick = viewModel::load) { Text(stringResource(R.string.action_retry)) } },
             modifier = Modifier.fillMaxSize(),
         )

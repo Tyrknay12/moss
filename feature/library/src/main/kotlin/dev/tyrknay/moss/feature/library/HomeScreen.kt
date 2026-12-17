@@ -45,6 +45,7 @@ import dev.tyrknay.moss.core.ui.component.ArtistCard
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
 import dev.tyrknay.moss.core.ui.component.ErrorState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.MossMark
 import dev.tyrknay.moss.core.ui.component.PlaylistCard
 import dev.tyrknay.moss.core.ui.component.SectionHeader
@@ -66,7 +67,7 @@ fun HomeScreen(
             CircularProgressIndicator()
         }
         is HomeUiState.Error -> ErrorState(
-            message = current.message ?: stringResource(R.string.home_error),
+            message = genericErrorMessage(),
             onRetry = viewModel::refresh,
             retryLabel = stringResource(R.string.action_retry),
             modifier = Modifier.fillMaxSize(),

@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tyrknay.moss.core.ui.component.AlbumCard
 import dev.tyrknay.moss.core.ui.component.ArtistCard
 import dev.tyrknay.moss.core.ui.component.ErrorState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.SectionHeader
 import dev.tyrknay.moss.core.ui.component.SongRow
 
@@ -57,7 +58,7 @@ fun ExploreScreen(
     }
     if (state.error != null) {
         ErrorState(
-            message = state.error ?: "",
+            message = genericErrorMessage(),
             onRetry = viewModel::load,
             retryLabel = stringResource(R.string.action_retry),
             modifier = Modifier.fillMaxSize(),

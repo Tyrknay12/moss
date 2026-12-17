@@ -52,6 +52,7 @@ import dev.tyrknay.moss.core.ui.component.AlbumCard
 import dev.tyrknay.moss.core.ui.component.ArtistCard
 import dev.tyrknay.moss.core.ui.component.EmptyState
 import dev.tyrknay.moss.core.ui.component.ErrorState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.SectionHeader
 import dev.tyrknay.moss.core.ui.component.SongRow
 import kotlinx.coroutines.Job
@@ -185,7 +186,7 @@ fun SearchScreen(
                 CircularProgressIndicator()
             }
             state.error != null -> ErrorState(
-                message = state.error ?: "",
+                message = genericErrorMessage(),
                 onRetry = { viewModel.onQueryChange(state.query) },
                 retryLabel = stringResource(R.string.action_retry),
                 modifier = Modifier.fillMaxSize(),

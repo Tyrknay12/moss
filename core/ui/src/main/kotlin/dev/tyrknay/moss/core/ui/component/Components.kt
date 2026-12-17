@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.tyrknay.moss.core.model.Album
 import dev.tyrknay.moss.core.model.Artist
@@ -254,6 +255,10 @@ fun EmptyState(
         }
     }
 }
+
+/** User-facing text for any failed load; details stay in the logs. */
+@Composable
+fun genericErrorMessage(): String = stringResource(dev.tyrknay.moss.core.ui.R.string.error_generic)
 
 @Composable
 fun LoadingBox(modifier: Modifier = Modifier) {

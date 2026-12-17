@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +49,7 @@ import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.model.Song
 import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
+import dev.tyrknay.moss.core.ui.component.genericErrorMessage
 import dev.tyrknay.moss.core.ui.component.displayTitle
 import dev.tyrknay.moss.core.ui.component.SongRow
 import dev.tyrknay.moss.core.ui.util.toDurationLabel
@@ -63,13 +65,20 @@ fun AlbumDetailScreen(
 
     when {
         state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        state.album == null -> EmptyState(
-            icon = Icons.Rounded.LibraryMusic,
-            title = stringResource(R.string.home_error),
-            message = state.error.orEmpty(),
-            action = { androidx.compose.material3.TextButton(onClick = viewModel::load) { Text(stringResource(R.string.action_retry)) } },
-            modifier = Modifier.fillMaxSize(),
-        )
+        state.album == null -> Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                }
+            }
+            EmptyState(
+                icon = Icons.Rounded.LibraryMusic,
+                title = stringResource(R.string.home_error),
+                message = genericErrorMessage(),
+                action = { TextButton(onClick = viewModel::load) { Text(stringResource(R.string.action_retry)) } },
+                modifier = Modifier.weight(1f),
+            )
+        }
         else -> {
             val album = state.album ?: return
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
