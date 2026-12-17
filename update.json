@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.0",
-  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.5.0/Moss-1.5.0-universal.apk",
-  "sha256": "4d192775c69f1cf311113fbb12c412865c89e0aa02aea6a85a3fb766de2501a8",
-  "notes": "Dual-player crossfade, Cast support and background pre-cache."
+  "versionCode": 9,
+  "versionName": "1.2.2",
+  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.2/Moss-1.2.2-universal.apk",
+  "sha256": "dc3db8d5012f2656bd082520abf2b7c7cbbb52fc73992bcc01cd0b7bd964d068",
+  "notes": "Consolidated release: Android Auto, Cast, crossfade, pre-cache and the full UX pass."
 }
