@@ -184,7 +184,10 @@ fun AuthContent(
                         },
                         leadingIcon = { Icon(Icons.Rounded.Key, contentDescription = null) },
                         trailingIcon = {
-                            IconButton(onClick = onToggleSecretVisible) {
+                            IconButton(
+                                onClick = onToggleSecretVisible,
+                                modifier = Modifier.size(48.dp),
+                            ) {
                                 Icon(
                                     imageVector = if (state.secretVisible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                     contentDescription = stringResource(
