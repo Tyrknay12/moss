@@ -7,6 +7,8 @@ import dev.tyrknay.moss.core.model.LyricLine
 import dev.tyrknay.moss.core.model.Lyrics
 import dev.tyrknay.moss.core.model.LyricsSource
 import dev.tyrknay.moss.core.network.SubsonicApi
+import dev.tyrknay.moss.core.network.SubsonicError
+import dev.tyrknay.moss.core.network.SubsonicException
 import dev.tyrknay.moss.core.network.SubsonicSessionStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -45,6 +47,7 @@ class LyricsRepository @Inject constructor(
 
     suspend fun lyricsFor(songId: String, artist: String?, title: String, forceRefresh: Boolean = false): Lyrics? {
         val info = sessionStore.session?.serverInfo
+        var failure: Throwable? = null
         if (!forceRefresh) {
             val cached = cached(songId)
             if (cached != null) {
@@ -57,18 +60,30 @@ class LyricsRepository @Inject constructor(
         var result: Lyrics? = null
         if (info?.supportsSongLyrics == true) {
             result = runCatching { api.getLyricsBySongId(songId) }
-                .onFailure { Timber.i(it, "getLyricsBySongId failed") }
+                .onFailure {
+                    failure = it
+                    Timber.i(it, "getLyricsBySongId failed")
+                }
                 .getOrNull()
         }
         if (result == null || result.isEmpty) {
             val plain = runCatching { api.getLyrics(artist, title) }
-                .onFailure { Timber.i(it, "getLyrics failed") }
+                .onFailure {
+                    if (failure == null) failure = it
+                    Timber.i(it, "getLyrics failed")
+                }
                 .getOrNull()
             if (plain != null) {
                 result = plain.plainText?.let { LrcParser.parse(it, LyricsSource.SUBSONIC) } ?: plain
             }
         }
         if (result != null && !result.isEmpty) save(songId, result)
+        val error = failure
+        if ((result == null || result.isEmpty) && error is SubsonicException &&
+            error.code in setOf(SubsonicError.NETWORK, SubsonicError.HTTP, SubsonicError.INVALID_RESPONSE, SubsonicError.NOT_AUTHORIZED)
+        ) {
+            throw error
+        }
         return result
     }
 
