@@ -259,7 +259,7 @@ fun PlaylistDetailScreen(
                         }
                     }
                 }
-                itemsIndexed(state.songs, key = { _, song -> song.id }) { index, song ->
+                itemsIndexed(state.songs) { index, song ->
                     SongRow(
                         song = song,
                         coverUrl = viewModel.coverUrl(song.coverArtId, 128),
