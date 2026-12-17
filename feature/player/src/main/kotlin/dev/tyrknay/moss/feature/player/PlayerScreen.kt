@@ -124,7 +124,6 @@ fun PlayerScreen(
     val position by viewModel.positionMs.collectAsStateWithLifecycle()
     val song by viewModel.currentSong.collectAsStateWithLifecycle()
     val download by viewModel.downloadStatus.collectAsStateWithLifecycle()
-    val offlineState by viewModel.offlineState.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val current = state.current ?: return
     val context = LocalContext.current
@@ -358,17 +357,7 @@ fun PlayerScreen(
                                 artistId?.let(onArtistClick)
                             },
                         )
-                        if (offlineState == OfflineState.DOWNLOADED || offlineState == OfflineState.CACHED) {
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                imageVector = if (offlineState == OfflineState.DOWNLOADED) Icons.Rounded.DownloadDone else Icons.Rounded.CloudDone,
-                                contentDescription = stringResource(
-                                    if (offlineState == OfflineState.DOWNLOADED) R.string.player_downloaded else R.string.player_cached,
-                                ),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
+
                     }
                 }
                 IconButton(onClick = { viewModel.toggleLike() }) {
@@ -577,11 +566,14 @@ private fun AddToPlaylistSheet(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    createDialog = false
-                    onCreate(name)
-                    name = ""
-                }) { Text(stringResource(R.string.player_create)) }
+                TextButton(
+                    onClick = {
+                        createDialog = false
+                        onCreate(name)
+                        name = ""
+                    },
+                    enabled = name.isNotBlank(),
+                ) { Text(stringResource(R.string.player_create)) }
             },
             dismissButton = {
                 TextButton(onClick = { createDialog = false }) { Text(stringResource(R.string.action_cancel)) }

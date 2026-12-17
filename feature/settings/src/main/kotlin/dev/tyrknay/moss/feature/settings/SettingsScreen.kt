@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -412,10 +413,13 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.settings_remove_downloads)) },
             text = { Text(stringResource(R.string.settings_remove_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    removeDialog = false
-                    viewModel.removeAllDownloads()
-                }) { Text(stringResource(R.string.action_delete)) }
+                TextButton(
+                    onClick = {
+                        removeDialog = false
+                        viewModel.removeAllDownloads()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { removeDialog = false }) { Text(stringResource(R.string.action_cancel)) }

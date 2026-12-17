@@ -28,6 +28,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -192,10 +193,13 @@ fun DownloadsContent(
             title = { Text(stringResource(R.string.downloads_clear_all)) },
             text = { Text(stringResource(R.string.downloads_clear_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmClear = false
-                    onRemoveAll()
-                }) { Text(stringResource(R.string.action_delete)) }
+                TextButton(
+                    onClick = {
+                        confirmClear = false
+                        onRemoveAll()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
@@ -239,6 +243,11 @@ private fun DownloadRowItem(
                         progress = { row.status.progress },
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     )
+                    Text(
+                        text = "${(row.status.progress * 100).toInt()}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 DownloadState.FAILED -> Text(
                     text = row.status.error ?: stringResource(R.string.downloads_failed),
@@ -248,7 +257,7 @@ private fun DownloadRowItem(
                 else -> Text(
                     text = when (row.status.state) {
                         DownloadState.QUEUED -> stringResource(R.string.downloads_queued)
-                        DownloadState.DOWNLOADED -> stringResource(R.string.downloads_done)
+                        DownloadState.DOWNLOADED -> row.status.bytesDownloaded.toSizeLabel()
                         else -> ""
                     },
                     style = MaterialTheme.typography.labelMedium,

@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -276,10 +277,13 @@ fun PlaylistDetailScreen(
             title = { Text(stringResource(R.string.playlist_delete)) },
             text = { Text(stringResource(R.string.playlist_delete_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    deleteDialog = false
-                    viewModel.delete(onDeleted = onBack)
-                }) { Text(stringResource(R.string.action_delete)) }
+                TextButton(
+                    onClick = {
+                        deleteDialog = false
+                        viewModel.delete(onDeleted = onBack)
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text(stringResource(R.string.action_delete)) }
             },
             dismissButton = {
                 TextButton(onClick = { deleteDialog = false }) { Text(stringResource(R.string.action_cancel)) }
