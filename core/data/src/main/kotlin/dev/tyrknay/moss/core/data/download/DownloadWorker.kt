@@ -55,7 +55,11 @@ class DownloadWorker @AssistedInject constructor(
         val appSettings = settings.settings.first()
         val quality = appSettings.downloadQuality
         val dir = File(context.filesDir, DOWNLOAD_DIR).apply { mkdirs() }
-        val extension = song.suffix?.takeIf { it.isNotBlank() } ?: "audio"
+        val extension = song.suffix
+            ?.replace(Regex("[^A-Za-z0-9]"), "")
+            ?.take(8)
+            ?.takeIf { it.isNotBlank() }
+            ?: "audio"
         val safeName = songId.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val finalFile = File(dir, "$safeName.$extension")
         val partFile = File(dir, "$safeName.$extension.part")
@@ -85,16 +89,27 @@ class DownloadWorker @AssistedInject constructor(
                 } else if (response.code != HttpURLConnection.HTTP_OK && response.code != HttpURLConnection.HTTP_PARTIAL) {
                     throw IOException("HTTP ${response.code}")
                 }
+                if (response.code == HttpURLConnection.HTTP_PARTIAL && existing > 0) {
+                    // Never append bytes that do not belong at our offset.
+                    val rangeStart = response.header("Content-Range")
+                        ?.substringAfter("bytes ", "")
+                        ?.substringBefore('-')
+                        ?.toLongOrNull()
+                    if (rangeStart != existing) {
+                        partFile.delete()
+                        throw IOException("Unexpected Content-Range start: $rangeStart")
+                    }
+                }
                 val body = response.body ?: throw IOException("Empty body")
                 val total = body.contentLength().let { length ->
                     if (length > 0) length + (if (response.code == HttpURLConnection.HTTP_PARTIAL) existing else 0) else null
                 }
                 updateProgress(existing, total)
-                setForeground(foregroundInfo(song.title, existing, total))
+                runCatching { setForeground(foregroundInfo(song.title, existing, total)) }
                 body.byteStream().use { input ->
                     FileOutputStream(partFile, existing > 0 && response.code == HttpURLConnection.HTTP_PARTIAL).use { output ->
                         val buffer = ByteArray(64 * 1024)
-                        var written = existing
+                        var written = if (response.code == HttpURLConnection.HTTP_PARTIAL) existing else 0L
                         var lastReport = 0L
                         var read: Int
                         while (input.read(buffer).also { read = it } != -1) {
@@ -105,7 +120,7 @@ class DownloadWorker @AssistedInject constructor(
                             if (now - lastReport > 500) {
                                 lastReport = now
                                 updateProgress(written, total)
-                                setForeground(foregroundInfo(song.title, written, total))
+                                runCatching { setForeground(foregroundInfo(song.title, written, total)) }
                             }
                         }
                         output.fd.sync()
