@@ -48,6 +48,9 @@ class PlaybackConnection @Inject constructor(
     val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
 
     private var controller: MediaController? = null
+    private var cachedTimeline: Any? = null
+    private var cachedQueue: List<QueueItem> = emptyList()
+    private var cachedCount = -1
     private var positionJob: Job? = null
     private var sleepJob: Job? = null
 
@@ -196,7 +199,16 @@ class PlaybackConnection @Inject constructor(
     }
 
     private fun sync(player: Player) {
-        val queue = (0 until player.mediaItemCount).map { index -> player.getMediaItemAt(index).toQueueItem() }
+        val timeline = player.currentTimeline
+        val queue = if (timeline !== cachedTimeline || player.mediaItemCount != cachedCount) {
+            cachedTimeline = timeline
+            cachedCount = player.mediaItemCount
+            (0 until cachedCount)
+                .map { index -> player.getMediaItemAt(index).toQueueItem() }
+                .also { cachedQueue = it }
+        } else {
+            cachedQueue
+        }
         val index = player.currentMediaItemIndex.takeIf { it in queue.indices } ?: 0
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: queue.getOrNull(index)?.durationMs ?: 0
         _state.update {
