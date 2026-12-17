@@ -468,14 +468,14 @@ fun PlayerScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 PlayerAction(
-                    icon = Icons.Rounded.Subtitles,
-                    label = stringResource(R.string.player_lyrics),
-                    onClick = { onOpenLyrics(current.id) },
-                )
-                PlayerAction(
                     icon = Icons.Rounded.QueueMusic,
                     label = stringResource(R.string.player_queue),
                     onClick = { queueOpen = true },
+                )
+                PlayerAction(
+                    icon = Icons.Rounded.Subtitles,
+                    label = stringResource(R.string.player_lyrics),
+                    onClick = { onOpenLyrics(current.id) },
                 )
             }
             Spacer(Modifier.height(16.dp))
