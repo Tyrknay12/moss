@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -53,6 +54,7 @@ fun SongRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -105,6 +107,7 @@ fun AlbumCard(
 ) {
     Column(
         modifier = modifier
+            .semantics(mergeDescendants = true) {}
             .clickable(onClick = onClick),
     ) {
         CoverArt(
@@ -141,6 +144,7 @@ fun ArtistCard(
     Column(
         modifier = modifier
             .width(size)
+            .semantics(mergeDescendants = true) {}
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -169,6 +173,7 @@ fun PlaylistCard(
 ) {
     Column(
         modifier = modifier
+            .semantics(mergeDescendants = true) {}
             .clickable(onClick = onClick),
     ) {
         CoverArt(
