@@ -33,7 +33,7 @@
     <string name="library_tab_playlists">Плейлисты</string>
     <string name="library_tab_songs">Песни</string>
     <string name="library_tab_albums">Альбомы</string>
-    <string name="library_tab_artists">Исполнители</string>
+    <string name="library_tab_artists">Артисты</string>
     <string name="library_tab_downloaded">Скачано</string>
     <string name="library_liked">Любимые песни</string>
     <string name="library_playlists_empty">Плейлистов пока нет</string>
