@@ -23,8 +23,8 @@ android {
         applicationId = "dev.tyrknay.moss"
         minSdk = 28
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.5.0"
+        versionCode = 10202
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
