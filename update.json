@@ -1,7 +1,7 @@
 {
-  "versionCode": 10202,
-  "versionName": "1.2.2",
-  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.2/Moss-1.2.2-universal.apk",
-  "sha256": "f66f67647fe16f1729a8ab89a4f12b38bb41a41d70ea294461473d9c19f91509",
-  "notes": "Consolidated release: Android Auto, Cast, crossfade, pre-cache and the full UX pass."
+  "versionCode": 10203,
+  "versionName": "1.2.3",
+  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.3/Moss-1.2.3-universal.apk",
+  "sha256": "040df4e1ce534311e8e412f81fdc8811e38fd4a5627902a6b8bf1949b32013ad",
+  "notes": "Fixes: Cast chooser crash, VPN/proxy connectivity, localized errors, theme system bars, keyboard resize, plural forms, download labels and UI polish."
 }
