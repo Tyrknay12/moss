@@ -17,6 +17,7 @@ import dagger.assisted.AssistedInject
 import dev.tyrknay.moss.core.data.db.MossDatabase
 import dev.tyrknay.moss.core.data.db.entity.DownloadEntity
 import dev.tyrknay.moss.core.data.prefs.SettingsRepository
+import dev.tyrknay.moss.core.data.R
 import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.network.SubsonicApi
 import kotlinx.coroutines.Dispatchers
@@ -208,8 +209,10 @@ class DownloadWorker @AssistedInject constructor(
         val progress = if (total != null && total > 0) ((bytes * 100) / total).toInt() else 0
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Downloading")
-            .setContentText(if (total != null) "$title · $progress%" else title)
+            .setContentTitle(context.getString(R.string.download_notification_title))
+            .setContentText(
+                if (total != null) context.getString(R.string.download_notification_progress, title, progress) else title,
+            )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setProgress(100, progress, total == null)
@@ -225,7 +228,7 @@ class DownloadWorker @AssistedInject constructor(
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Downloads", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL_ID, context.getString(R.string.download_channel_name), NotificationManager.IMPORTANCE_LOW),
             )
         }
     }
