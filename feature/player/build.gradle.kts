@@ -48,6 +48,8 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.media3.session)
+    implementation(libs.cast.framework)
+    implementation(libs.media.router)
     implementation(libs.coil.compose)
 
     testImplementation(libs.junit)

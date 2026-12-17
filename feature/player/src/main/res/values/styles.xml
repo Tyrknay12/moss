@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Solid background for MediaRouteButton: it computes text contrast from it. -->
+    <style name="Theme.Moss.Cast" parent="Theme.MediaRouter">
+        <item name="android:colorBackground">#FF0F1512</item>
+        <!-- MediaRouteButton reads the AppCompat colorPrimary for contrast. -->
+        <item name="colorPrimary">#FF9FD3AE</item>
+        <item name="colorAccent">#FF9FD3AE</item>
+        <item name="android:windowBackground">#FF0F1512</item>
+    </style>
+</resources>

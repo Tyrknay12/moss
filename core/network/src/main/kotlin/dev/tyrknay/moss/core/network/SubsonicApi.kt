@@ -280,6 +280,22 @@ class SubsonicApi @Inject constructor(
         return builder.build().toString()
     }
 
+    /** Stream URL with credentials baked in, for receivers outside our OkHttp stack. */
+    fun authenticatedStreamUrl(id: String, maxBitRate: Int? = null, format: String? = null): String {
+        val builder = mediaUrl("stream", id)
+        if (maxBitRate != null) builder.addQueryParameter("maxBitRate", maxBitRate.toString())
+        if (format != null) builder.addQueryParameter("format", format)
+        builder.applySubsonicAuth(sessionStore.requireSession())
+        return builder.build().toString()
+    }
+
+    fun authenticatedCoverArtUrl(id: String, size: Int? = null): String {
+        val builder = mediaUrl("getCoverArt", id)
+        if (size != null) builder.addQueryParameter("size", size.toString())
+        builder.applySubsonicAuth(sessionStore.requireSession())
+        return builder.build().toString()
+    }
+
     fun downloadUrl(id: String, maxBitRate: Int? = null, format: String? = null): String {
         val builder = mediaUrl("download", id)
         if (maxBitRate != null) builder.addQueryParameter("maxBitRate", maxBitRate.toString())

@@ -1,6 +1,5 @@
 package dev.tyrknay.moss.core.network
 
-import dev.tyrknay.moss.core.model.AuthMode
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -22,26 +21,7 @@ class SubsonicAuthInterceptor(
             throw java.io.IOException("Cleartext HTTP is not allowed for ${url.host}")
         }
 
-        val builder = url.newBuilder()
-        when (session.authMode) {
-            AuthMode.API_KEY -> {
-                if (url.queryParameter("apiKey") == null) {
-                    builder.addQueryParameter("apiKey", session.secret)
-                }
-            }
-            AuthMode.TOKEN -> {
-                if (url.queryParameter("t") == null) {
-                    val salt = AuthToken.newSalt()
-                    builder.addQueryParameter("u", session.username)
-                    builder.addQueryParameter("s", salt)
-                    builder.addQueryParameter("t", AuthToken.token(session.secret, salt))
-                }
-            }
-        }
-        if (url.queryParameter("v") == null) builder.addQueryParameter("v", SubsonicApi.API_VERSION)
-        if (url.queryParameter("c") == null) builder.addQueryParameter("c", SubsonicApi.CLIENT_NAME)
-        if (url.queryParameter("f") == null) builder.addQueryParameter("f", "json")
-
+        val builder = url.newBuilder().applySubsonicAuth(session, existing = url)
         return chain.proceed(request.newBuilder().url(builder.build()).build())
     }
 }

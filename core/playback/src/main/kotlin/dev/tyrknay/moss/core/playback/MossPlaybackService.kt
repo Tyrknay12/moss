@@ -3,6 +3,7 @@ package dev.tyrknay.moss.core.playback
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.media3.cast.CastPlayer
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -32,6 +33,10 @@ import dev.tyrknay.moss.core.model.AppSettings
 import dev.tyrknay.moss.core.model.AlbumListType
 import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.model.Song
+import dev.tyrknay.moss.core.network.SubsonicApi
+import com.google.android.gms.cast.framework.CastContext
+import com.google.android.gms.cast.framework.CastSession
+import com.google.android.gms.cast.framework.SessionManagerListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -57,12 +62,15 @@ class MossPlaybackService : MediaLibraryService() {
     @Inject lateinit var downloadRepository: DownloadRepository
     @Inject lateinit var bitmapLoader: BitmapLoader
     @Inject lateinit var okHttpClient: OkHttpClient
+    @Inject lateinit var api: SubsonicApi
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val downloadedFiles = ConcurrentHashMap<String, String>()
 
     private lateinit var player: ExoPlayer
     private var mediaSession: MediaLibrarySession? = null
+    private var castContext: CastContext? = null
+    private var castPlayer: CastPlayer? = null
     private var saveQueueJob: Job? = null
     private var scrobbleJob: Job? = null
     private var startedScrobbleFor: String? = null
@@ -98,6 +106,7 @@ class MossPlaybackService : MediaLibraryService() {
         mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
             .setBitmapLoader(bitmapLoader)
             .build()
+        setupCast()
 
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -153,12 +162,80 @@ class MossPlaybackService : MediaLibraryService() {
         saveQueueJob?.cancel()
         scrobbleJob?.cancel()
         scope.cancel()
+        castPlayer?.release()
+        castPlayer = null
         mediaSession?.run {
             player.release()
             release()
         }
         mediaSession = null
         super.onDestroy()
+    }
+
+    private fun setupCast() {
+        castContext = runCatching { CastContext.getSharedInstance(this) }.getOrNull() ?: return
+        val listener = object : SessionManagerListener<CastSession> {
+            override fun onSessionStarted(session: CastSession, sessionId: String) = startCasting()
+            override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) = startCasting()
+            override fun onSessionEnded(session: CastSession, error: Int) = stopCasting()
+            override fun onSessionStarting(session: CastSession) = Unit
+            override fun onSessionStartFailed(session: CastSession, error: Int) = Unit
+            override fun onSessionEnding(session: CastSession) = Unit
+            override fun onSessionResuming(session: CastSession, sessionId: String) = Unit
+            override fun onSessionResumeFailed(session: CastSession, error: Int) = Unit
+            override fun onSessionSuspended(session: CastSession, reason: Int) = Unit
+        }
+        castContext?.sessionManager?.addSessionManagerListener(listener, CastSession::class.java)
+    }
+
+    private fun startCasting() {
+        val context = castContext ?: return
+        if (castPlayer != null) return
+        scope.launch {
+            val castItems = buildCastItems()
+            if (castItems.isEmpty()) return@launch
+            val cp = CastPlayer(context)
+            cp.setMediaItems(castItems, player.currentMediaItemIndex, player.currentPosition)
+            cp.prepare()
+            cp.playWhenReady = player.playWhenReady
+            castPlayer = cp
+            mediaSession?.setPlayer(cp)
+            player.pause()
+        }
+    }
+
+    private suspend fun buildCastItems(): List<MediaItem> {
+        val settings = runCatching { settingsRepository.settings.first() }.getOrNull() ?: return emptyList()
+        return (0 until player.mediaItemCount).map { index ->
+            val item = player.getMediaItemAt(index)
+            val id = item.mediaId
+            if (id.isNullOrBlank()) {
+                item
+            } else {
+                val song = runCatching { musicRepository.cachedSong(id) }.getOrNull()
+                val artwork = song?.coverArtId?.let { api.authenticatedCoverArtUrl(it, 512) }
+                item.buildUpon()
+                    .setUri(api.authenticatedStreamUrl(id, settings.streamQuality.maxBitRate, settings.streamQuality.format))
+                    .setMediaMetadata(
+                        item.mediaMetadata.buildUpon()
+                            .setArtworkUri(artwork?.let(Uri::parse))
+                            .build(),
+                    )
+                    .build()
+            }
+        }
+    }
+
+    private fun stopCasting() {
+        val cp = castPlayer ?: return
+        castPlayer = null
+        val index = cp.currentMediaItemIndex
+        val position = cp.currentPosition
+        val playing = cp.playWhenReady
+        mediaSession?.setPlayer(player)
+        runCatching { player.seekTo(index, position) }
+        player.playWhenReady = playing
+        cp.release()
     }
 
     private fun dataSourceFactory(): CacheDataSource.Factory {
