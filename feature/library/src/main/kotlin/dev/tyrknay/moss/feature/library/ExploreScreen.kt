@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tyrknay.moss.core.ui.component.AlbumCard
+import dev.tyrknay.moss.core.ui.component.ArtistCard
 import dev.tyrknay.moss.core.ui.component.ErrorState
 import dev.tyrknay.moss.core.ui.component.SectionHeader
 import dev.tyrknay.moss.core.ui.component.SongRow
@@ -46,6 +47,7 @@ import dev.tyrknay.moss.core.ui.component.SongRow
 fun ExploreScreen(
     onAlbumClick: (String) -> Unit,
     onSearch: () -> Unit,
+    onArtistClick: (String) -> Unit = {},
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -149,6 +151,40 @@ fun ExploreScreen(
                             album = album,
                             coverUrl = viewModel.coverUrl(album.coverArtId, 320),
                             onClick = { onAlbumClick(album.id) },
+                        )
+                    }
+                }
+            }
+        }
+        if (state.randomAlbums.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.explore_random_albums)) }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.randomAlbums, key = { it.id }) { album ->
+                        AlbumCard(
+                            album = album,
+                            coverUrl = viewModel.coverUrl(album.coverArtId, 320),
+                            onClick = { onAlbumClick(album.id) },
+                        )
+                    }
+                }
+            }
+        }
+        if (state.artists.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.explore_artists)) }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(state.artists, key = { it.id }) { artist ->
+                        ArtistCard(
+                            artist = artist,
+                            coverUrl = viewModel.coverUrl(artist.coverArtId, 320),
+                            onClick = { onArtistClick(artist.id) },
                         )
                     }
                 }

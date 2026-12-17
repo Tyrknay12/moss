@@ -243,6 +243,7 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
                             1 -> ExploreScreen(
                                 onAlbumClick = { navController.navigate(Routes.album(it)) },
                                 onSearch = { navController.navigate(Routes.SEARCH) },
+                                onArtistClick = { navController.navigate(Routes.artist(it)) },
                             )
                             else -> LibraryScreen(
                                 onPlaylistClick = { navController.navigate(Routes.playlist(it)) },

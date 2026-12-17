@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.tyrknay.moss.core.data.repository.MusicRepository
 import dev.tyrknay.moss.core.model.Album
+import dev.tyrknay.moss.core.model.Artist
 import dev.tyrknay.moss.core.model.Genre
 import dev.tyrknay.moss.core.model.Song
 import dev.tyrknay.moss.core.playback.SongActions
@@ -22,6 +23,8 @@ data class ExploreUiState(
     val error: String? = null,
     val genres: List<Genre> = emptyList(),
     val albums: List<Album> = emptyList(),
+    val randomAlbums: List<Album> = emptyList(),
+    val artists: List<Artist> = emptyList(),
     val songs: List<Song> = emptyList(),
     val selectedGenre: String? = null,
 )
@@ -47,13 +50,23 @@ class ExploreViewModel @Inject constructor(
                     val genres = async { musicRepository.genres() }
                     val albums = async { musicRepository.newestAlbums() }
                     val songs = async { musicRepository.randomSongs(size = 50) }
-                    Triple(genres.await(), albums.await(), songs.await())
+                    val randomAlbums = async { musicRepository.randomAlbums() }
+                    val artists = async { musicRepository.artists().shuffled().take(12) }
+                    ExploreResult(genres.await(), albums.await(), songs.await(), randomAlbums.await(), artists.await())
                 }
             }
             result.fold(
-                onSuccess = { (genres, albums, songs) ->
+                onSuccess = { data ->
                     _state.update {
-                        it.copy(loading = false, genres = genres, albums = albums, songs = songs, error = null)
+                        it.copy(
+                            loading = false,
+                            genres = data.genres,
+                            albums = data.albums,
+                            songs = data.songs,
+                            randomAlbums = data.randomAlbums,
+                            artists = data.artists,
+                            error = null,
+                        )
                     }
                 },
                 onFailure = { error ->
@@ -85,4 +98,12 @@ class ExploreViewModel @Inject constructor(
 
     fun coverUrl(coverArtId: String?, size: Int = 512): String? =
         musicRepository.coverArtUrl(coverArtId, size)
+
+    private data class ExploreResult(
+        val genres: List<Genre>,
+        val albums: List<Album>,
+        val songs: List<Song>,
+        val randomAlbums: List<Album>,
+        val artists: List<Artist>,
+    )
 }
