@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.4.0",
-  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.4.0/Moss-1.4.0-universal.apk",
-  "sha256": "47abf34419e74743532a68a67c1749de8330e6d1892adad34b507570f843d9e5",
-  "notes": "Chromecast support, background pre-cache and Cast/SDK wiring."
+  "versionCode": 8,
+  "versionName": "1.5.0",
+  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.5.0/Moss-1.5.0-universal.apk",
+  "sha256": "4d192775c69f1cf311113fbb12c412865c89e0aa02aea6a85a3fb766de2501a8",
+  "notes": "Dual-player crossfade, Cast support and background pre-cache."
 }
