@@ -10,7 +10,11 @@ import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.SideEffect
+import androidx.core.view.WindowCompat
+import dev.tyrknay.moss.core.model.AppTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,6 +52,16 @@ class MainActivity : FragmentActivity() {
             val baseContext = LocalContext.current
             val localizedContext = remember(settings.language, baseContext) {
                 baseContext.withLanguage(settings.language)
+            }
+            val darkTheme = when (settings.theme) {
+                AppTheme.SYSTEM -> isSystemInDarkTheme()
+                AppTheme.DARK -> true
+                AppTheme.LIGHT -> false
+            }
+            SideEffect {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !darkTheme
+                controller.isAppearanceLightNavigationBars = !darkTheme
             }
             CompositionLocalProvider(LocalContext provides localizedContext) {
                 MossTheme(appTheme = settings.theme, dynamicColor = settings.dynamicColor) {
