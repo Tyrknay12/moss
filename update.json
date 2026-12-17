@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.1.1",
-  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.1.1/Moss-1.1.1-universal.apk",
-  "sha256": "898fe767ae9418930bc59dfa82e2219b7e6dc78501d77f618503d636836ae75b",
-  "notes": "Moss 1.1.1"
+  "versionCode": 4,
+  "versionName": "1.2.1",
+  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.1/Moss-1.2.1-universal.apk",
+  "sha256": "57d3b178a28af5c41a6ebe65b5eba7e56a4d343591e1d5f1e2e89bf12a3b1bb7",
+  "notes": "Colors from cover art, swipeable tabs, personalized Home, discovery Explore, better queue and mini player."
 }
