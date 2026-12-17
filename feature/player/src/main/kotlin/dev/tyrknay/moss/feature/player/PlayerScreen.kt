@@ -284,12 +284,24 @@ fun PlayerScreen(
                             },
                         )
                         HorizontalDivider()
-                        Text(
-                            text = stringResource(R.string.player_sleep_timer),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.player_sleep_timer),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (state.sleepTimerEndsAt != null) {
+                                Text(
+                                    text = stringResource(R.string.player_sleep_active),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
                         listOf(0, 5, 15, 30, 45, 60).forEach { minutes ->
                             DropdownMenuItem(
                                 text = {

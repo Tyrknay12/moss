@@ -204,6 +204,12 @@ fun SearchScreen(
                 onArtistClick = onArtistClick,
                 onPlay = viewModel::play,
             )
+            else -> EmptyState(
+                icon = Icons.Rounded.Search,
+                title = stringResource(R.string.search_empty),
+                message = stringResource(R.string.search_empty_message),
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
