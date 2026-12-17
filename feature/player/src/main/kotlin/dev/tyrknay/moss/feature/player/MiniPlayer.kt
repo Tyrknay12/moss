@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,6 +58,7 @@ fun MiniPlayer(
     MiniPlayerContent(
         current = state.current,
         isPlaying = state.isPlaying,
+        isBuffering = state.isBuffering,
         positionMs = position,
         durationMs = state.durationMs,
         onOpen = onOpen,
@@ -73,6 +75,7 @@ fun MiniPlayerContent(
     current: QueueItem?,
     isPlaying: Boolean,
     positionMs: Long,
+    isBuffering: Boolean = false,
     durationMs: Long,
     onOpen: () -> Unit,
     onPlayPause: () -> Unit,
@@ -187,11 +190,19 @@ fun MiniPlayerContent(
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 ) {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
-                        modifier = Modifier.size(26.dp),
-                    )
+                    if (isBuffering) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
                 }
             }
         }

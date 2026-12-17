@@ -152,6 +152,7 @@ fun LyricsScreen(
                     positionMs = position,
                     durationMs = playbackState.durationMs,
                     isPlaying = playbackState.isPlaying,
+                    isBuffering = playbackState.isBuffering,
                     onPlayPause = viewModel::togglePlayPause,
                 )
             },
@@ -427,6 +428,7 @@ private fun LyricsControlBar(
     positionMs: Long,
     durationMs: Long,
     isPlaying: Boolean,
+    isBuffering: Boolean,
     onPlayPause: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
@@ -476,11 +478,19 @@ private fun LyricsControlBar(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
-                    modifier = Modifier.size(32.dp),
-                )
+                if (isBuffering) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Icon(
+                        imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = stringResource(if (isPlaying) R.string.player_pause else R.string.player_play),
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
             }
         }
     }
