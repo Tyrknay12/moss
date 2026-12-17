@@ -268,6 +268,41 @@ class MossPlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<MediaItem>> =
             Futures.immediateFuture(LibraryResult.ofItem(rootItem(), params))
 
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> =
+            Futures.immediateFuture(LibraryResult.ofVoid(params))
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val future = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
+            scope.launch {
+                val result = runCatching {
+                    val settings = settingsRepository.settings.first()
+                    musicRepository.search(query).songs.map { song ->
+                        song.toMediaItem(
+                            streamUrl = musicRepository.streamUrl(song.id, settings.streamQuality),
+                            artworkUrl = musicRepository.coverArtUrl(song.coverArtId, 320),
+                        )
+                    }
+                }.fold(
+                    onSuccess = { LibraryResult.ofItemList(ImmutableList.copyOf(it), params) },
+                    onFailure = { LibraryResult.ofError(androidx.media3.session.SessionError.ERROR_UNKNOWN) },
+                )
+                future.set(result)
+            }
+            return future
+        }
+
         override fun onGetChildren(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
@@ -283,7 +318,7 @@ class MossPlaybackService : MediaLibraryService() {
                         onSuccess = { LibraryResult.ofItemList(ImmutableList.copyOf(it), params) },
                         onFailure = {
                             Timber.w(it, "Car browse failed for %s", parentId)
-                            LibraryResult.ofError(LibraryResult.RESULT_ERROR_UNKNOWN)
+                            LibraryResult.ofError(androidx.media3.session.SessionError.ERROR_UNKNOWN)
                         },
                     )
                 future.set(result)
