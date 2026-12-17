@@ -257,7 +257,7 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
                 }
             }
             composable(Routes.SEARCH) {
-                Box(Modifier.statusBarsPadding()) {
+                Box(Modifier.statusBarsPadding().navigationBarsPadding()) {
                     SearchScreen(
                         onBack = { navController.popBackStack() },
                         onAlbumClick = { navController.navigate(Routes.album(it)) },
@@ -271,7 +271,7 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
                 }
             }
             composable(Routes.SETTINGS) {
-                Box(Modifier.statusBarsPadding()) {
+                Box(Modifier.statusBarsPadding().navigationBarsPadding()) {
                     SettingsScreen(
                         appVersion = BuildConfig.VERSION_NAME,
                         onBack = { navController.popBackStack() },
