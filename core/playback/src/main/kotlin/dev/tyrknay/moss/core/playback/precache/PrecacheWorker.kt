@@ -1,8 +1,10 @@
 package dev.tyrknay.moss.core.playback.precache
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
+import androidx.annotation.OptIn
 import androidx.hilt.work.HiltWorker
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
@@ -25,6 +27,7 @@ import timber.log.Timber
  * Warms the streaming cache with tracks the user actually listens to, so
  * frequent favourites start instantly and work offline.
  */
+@OptIn(UnstableApi::class)
 @HiltWorker
 class PrecacheWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -61,7 +64,7 @@ class PrecacheWorker @AssistedInject constructor(
                 .setUpstreamDataSourceFactory(OkHttpDataSource.Factory(client))
                 .createDataSource()
             runCatching {
-                CacheWriter(dataSource, DataSpec(Uri.parse(url)), null, null).cache()
+                CacheWriter(dataSource, DataSpec(url.toUri()), null, null).cache()
             }.onFailure { Timber.i(it, "Precache failed for %s", song.id) }
         }
         Result.success()

@@ -32,4 +32,5 @@ data class AppSettings(
     val downloadConcurrency: Int = 3,
     val updateFeedUrl: String = "",
     val precacheEnabled: Boolean = true,
+    val crossfadeSeconds: Int = 0,
 )

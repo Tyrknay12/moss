@@ -235,6 +235,24 @@ fun SettingsScreen(
             )
         }
         item {
+            ChoiceRow(
+                title = stringResource(R.string.settings_crossfade),
+                current = if (settings.crossfadeSeconds == 0) {
+                    stringResource(R.string.settings_crossfade_off)
+                } else {
+                    stringResource(R.string.settings_crossfade_value, settings.crossfadeSeconds)
+                },
+                options = listOf(0, 3, 5, 10).map {
+                    it.toString() to if (it == 0) {
+                        stringResource(R.string.settings_crossfade_off)
+                    } else {
+                        stringResource(R.string.settings_crossfade_value, it)
+                    }
+                },
+                onSelect = { viewModel.setCrossfadeSeconds(it.toIntOrNull() ?: 0) },
+            )
+        }
+        item {
             SwitchRow(
                 title = stringResource(R.string.settings_replay_gain),
                 subtitle = stringResource(R.string.settings_replay_gain_desc),

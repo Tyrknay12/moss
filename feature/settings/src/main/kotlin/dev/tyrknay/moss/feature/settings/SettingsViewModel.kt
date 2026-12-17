@@ -75,6 +75,8 @@ class SettingsViewModel @Inject constructor(
 
     fun setScrobble(enabled: Boolean) = viewModelScope.launch { settingsRepository.setScrobbleEnabled(enabled) }
 
+    fun setCrossfadeSeconds(seconds: Int) = viewModelScope.launch { settingsRepository.setCrossfadeSeconds(seconds) }
+
     fun setPrecacheEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setPrecacheEnabled(enabled) }
 
     fun precacheNow() = precacheScheduler.runNow(settings.value.wifiOnlyDownloads)
@@ -121,6 +123,7 @@ class SettingsViewModel @Inject constructor(
             settingsRepository.setReplayGainEnabled(imported.replayGainEnabled)
             settingsRepository.setLyricsOffset(imported.lyricsOffsetMs)
             settingsRepository.setPrecacheEnabled(imported.precacheEnabled)
+            settingsRepository.setCrossfadeSeconds(imported.crossfadeSeconds)
         }
         return true
     }

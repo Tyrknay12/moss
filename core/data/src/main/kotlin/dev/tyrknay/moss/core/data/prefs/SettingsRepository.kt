@@ -44,6 +44,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
         val downloadConcurrency = intPreferencesKey("download_concurrency")
         val updateFeedUrl = stringPreferencesKey("update_feed_url")
         val precache = booleanPreferencesKey("precache_enabled")
+        val crossfade = intPreferencesKey("crossfade_seconds")
     }
 
     val settings: Flow<AppSettings> = dataStore.data
@@ -63,6 +64,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
                 downloadConcurrency = prefs[Keys.downloadConcurrency] ?: 3,
                 updateFeedUrl = prefs[Keys.updateFeedUrl].orEmpty(),
                 precacheEnabled = prefs[Keys.precache] ?: true,
+                crossfadeSeconds = prefs[Keys.crossfade] ?: 0,
             )
         }
 
@@ -99,6 +101,8 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     suspend fun setLyricsOffset(offsetMs: Long) = put { it[Keys.lyricsOffset] = offsetMs }
 
     suspend fun setPrecacheEnabled(enabled: Boolean) = put { it[Keys.precache] = enabled }
+
+    suspend fun setCrossfadeSeconds(seconds: Int) = put { it[Keys.crossfade] = seconds }
 
     suspend fun setUpdateFeedUrl(url: String) = put { it[Keys.updateFeedUrl] = url.trim() }
 

@@ -81,4 +81,7 @@
     <string name="settings_precache_desc">Cache tracks you listen to often</string>
     <string name="settings_precache_now">Preload now</string>
     <string name="settings_update_failed_generic">Could not check for updates.</string>
+    <string name="settings_crossfade">Crossfade</string>
+    <string name="settings_crossfade_off">Off</string>
+    <string name="settings_crossfade_value">%1$d s</string>
 </resources>

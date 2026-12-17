@@ -1,6 +1,8 @@
 package dev.tyrknay.moss.core.playback
 
 import android.content.Intent
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.cast.CastPlayer
@@ -67,7 +69,14 @@ class MossPlaybackService : MediaLibraryService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val downloadedFiles = ConcurrentHashMap<String, String>()
 
+    private lateinit var playerA: ExoPlayer
+    private lateinit var playerB: ExoPlayer
     private lateinit var player: ExoPlayer
+    private lateinit var standby: ExoPlayer
+    private var crossfadeJob: Job? = null
+    private var crossfadeSeconds = 0
+    private var audioFocusRequest: AudioFocusRequest? = null
+    private var resumeOnFocusGain = false
     private var mediaSession: MediaLibrarySession? = null
     private var castContext: CastContext? = null
     private var castPlayer: CastPlayer? = null
@@ -81,34 +90,7 @@ class MossPlaybackService : MediaLibraryService() {
     private var userVolume = 1f
     private var applyingVolume = false
 
-    override fun onCreate() {
-        super.onCreate()
-        player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory()))
-            // Network music stutters when the buffer runs dry; keep a healthy
-            // reserve and wait longer before resuming after a rebuffer.
-            .setLoadControl(
-                DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(30_000, 120_000, 3_000, 8_000)
-                    .setBackBuffer(30_000, true)
-                    .build(),
-            )
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(C.USAGE_MEDIA)
-                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-                    .build(),
-                true,
-            )
-            .setHandleAudioBecomingNoisy(true)
-            .build()
-
-        mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
-            .setBitmapLoader(bitmapLoader)
-            .build()
-        setupCast()
-
-        player.addListener(object : Player.Listener {
+    private val playerListener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 scheduleSaveQueue()
                 applyReplayGain(mediaItem?.mediaId)
@@ -131,10 +113,30 @@ class MossPlaybackService : MediaLibraryService() {
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                 Timber.w(error, "Playback error")
             }
-        })
+        }
+
+    override fun onCreate() {
+        super.onCreate()
+        playerA = buildPlayer()
+        playerB = buildPlayer()
+        player = playerA
+        standby = playerB
+        requestAudioFocus()
+
+        mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
+            .setBitmapLoader(bitmapLoader)
+            .build()
+        setupCast()
+        player.addListener(playerListener)
+        startCrossfadeWatcher()
+
+
 
         scope.launch {
-            settingsRepository.settings.collect { appSettings = it }
+            settingsRepository.settings.collect {
+                appSettings = it
+                crossfadeSeconds = it.crossfadeSeconds
+            }
         }
         scope.launch {
             downloadRepository.observeStates().collect { states ->
@@ -161,13 +163,14 @@ class MossPlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         saveQueueJob?.cancel()
         scrobbleJob?.cancel()
+        crossfadeJob?.cancel()
+        abandonAudioFocus()
         scope.cancel()
         castPlayer?.release()
         castPlayer = null
-        mediaSession?.run {
-            player.release()
-            release()
-        }
+        mediaSession?.run { release() }
+        playerA.release()
+        playerB.release()
         mediaSession = null
         super.onDestroy()
     }
@@ -236,6 +239,114 @@ class MossPlaybackService : MediaLibraryService() {
         runCatching { player.seekTo(index, position) }
         player.playWhenReady = playing
         cp.release()
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun buildPlayer(): ExoPlayer = ExoPlayer.Builder(this)
+        .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory()))
+        .setLoadControl(
+            DefaultLoadControl.Builder()
+                .setBufferDurationsMs(30_000, 120_000, 3_000, 8_000)
+                .setBackBuffer(30_000, true)
+                .build(),
+        )
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .build(),
+            false,
+        )
+        .setHandleAudioBecomingNoisy(true)
+        .build()
+
+    private fun requestAudioFocus() {
+        val attributes = android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+        val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS -> {
+                        resumeOnFocusGain = false
+                        player.pause()
+                    }
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                        resumeOnFocusGain = player.playWhenReady
+                        player.pause()
+                    }
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                        player.volume = 0.2f
+                    }
+                    AudioManager.AUDIOFOCUS_GAIN -> {
+                        applyVolume()
+                        if (resumeOnFocusGain) player.play()
+                    }
+                }
+            }
+            .build()
+        audioFocusRequest = request
+        getSystemService(AudioManager::class.java).requestAudioFocus(request)
+    }
+
+    private fun abandonAudioFocus() {
+        audioFocusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+        audioFocusRequest = null
+    }
+
+    private fun startCrossfadeWatcher() {
+        scope.launch {
+            while (isActive) {
+                delay(200)
+                maybeCrossfade()
+            }
+        }
+    }
+
+    private fun maybeCrossfade() {
+        if (crossfadeSeconds <= 0 || castPlayer != null || crossfadeJob?.isActive == true) return
+        if (!player.isPlaying || !player.hasNextMediaItem()) return
+        val duration = player.duration
+        if (duration <= 0) return
+        val remaining = duration - player.currentPosition
+        val fadeMs = crossfadeSeconds * 1000L
+        if (remaining in 1..fadeMs) startCrossfade(remaining)
+    }
+
+    private fun startCrossfade(remainingMs: Long) {
+        crossfadeJob = scope.launch {
+            val old = player
+            val next = standby
+            val nextIndex = old.currentMediaItemIndex + 1
+            if (nextIndex !in 0 until old.mediaItemCount) return@launch
+            val items = (0 until old.mediaItemCount).map { old.getMediaItemAt(it) }
+            Timber.d("Crossfade start in %d ms", remainingMs)
+            old.pauseAtEndOfMediaItems = true
+            next.volume = 0f
+            next.setMediaItems(items, nextIndex, 0)
+            next.prepare()
+            next.play()
+            val steps = 20
+            val stepMs = (remainingMs / steps).coerceAtLeast(20)
+            for (step in 1..steps) {
+                old.volume = (1f - step.toFloat() / steps).coerceIn(0f, 1f)
+                next.volume = (step.toFloat() / steps).coerceIn(0f, 1f)
+                delay(stepMs)
+            }
+            old.pause()
+            old.clearMediaItems()
+            old.volume = 1f
+            old.pauseAtEndOfMediaItems = false
+            old.removeListener(playerListener)
+            next.addListener(playerListener)
+            player = next
+            standby = old
+            mediaSession?.setPlayer(next)
+            applyReplayGain(next.currentMediaItem?.mediaId)
+            Timber.d("Crossfade complete")
+        }
     }
 
     private fun dataSourceFactory(): CacheDataSource.Factory {

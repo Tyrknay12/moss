@@ -81,4 +81,7 @@
     <string name="settings_precache_desc">Кешировать часто слушаемые треки</string>
     <string name="settings_precache_now">Предзагрузить сейчас</string>
     <string name="settings_update_failed_generic">Не удалось проверить обновления.</string>
+    <string name="settings_crossfade">Кроссфейд</string>
+    <string name="settings_crossfade_off">Выкл.</string>
+    <string name="settings_crossfade_value">%1$d с</string>
 </resources>

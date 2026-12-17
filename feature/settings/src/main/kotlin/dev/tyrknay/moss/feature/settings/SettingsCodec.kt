@@ -26,6 +26,7 @@ object SettingsCodec {
         appendLine("lyricsOffsetMs=${settings.lyricsOffsetMs}")
         appendLine("updateFeedUrl=${settings.updateFeedUrl}")
         appendLine("precacheEnabled=${settings.precacheEnabled}")
+        appendLine("crossfadeSeconds=${settings.crossfadeSeconds}")
     }
 
     fun decode(text: String): AppSettings? {
@@ -50,6 +51,7 @@ object SettingsCodec {
             lyricsOffsetMs = map["lyricsOffsetMs"]?.toLongOrNull() ?: defaults.lyricsOffsetMs,
             updateFeedUrl = map["updateFeedUrl"].orEmpty(),
             precacheEnabled = map["precacheEnabled"]?.toBooleanStrictOrNull() ?: defaults.precacheEnabled,
+            crossfadeSeconds = map["crossfadeSeconds"]?.toIntOrNull() ?: defaults.crossfadeSeconds,
         )
     }
 }
