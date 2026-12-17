@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +74,6 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var selectedSong by remember { mutableStateOf<Song?>(null) }
     val tabs = listOf(
         R.string.library_tab_playlists,
@@ -82,6 +82,8 @@ fun LibraryScreen(
         R.string.library_tab_artists,
         R.string.library_tab_downloaded,
     )
+    val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { tabs.size })
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -98,7 +100,7 @@ fun LibraryScreen(
             }
         }
         ScrollableTabRow(
-            selectedTabIndex = selectedTab,
+            selectedTabIndex = pagerState.currentPage,
             edgePadding = 16.dp,
             containerColor = MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.primary,
@@ -106,43 +108,45 @@ fun LibraryScreen(
         ) {
             tabs.forEachIndexed { index, title ->
                 Tab(
-                    selected = index == selectedTab,
-                    onClick = { selectedTab = index },
+                    selected = index == pagerState.currentPage,
+                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
                     text = { Text(stringResource(title)) },
                 )
             }
         }
-        Box(Modifier.fillMaxSize()) {
-            val error = state.error
-            if (error != null && !state.loading) {
-                ErrorState(
-                    message = error,
-                    onRetry = viewModel::load,
-                    retryLabel = stringResource(R.string.action_retry),
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else when (selectedTab) {
-                0 -> PlaylistsTab(
-                    playlists = state.playlists,
-                    likedCount = state.starred.songs.size,
-                    onLikedClick = { viewModel.play(state.starred.songs) },
-                    onPlaylistClick = onPlaylistClick,
-                    coverUrl = viewModel::coverUrl,
-                )
-                1 -> SongsTab(
-                    viewModel = viewModel,
-                    onLongClick = { selectedSong = it },
-                )
-                2 -> AlbumsTab(viewModel = viewModel, onAlbumClick = onAlbumClick)
-                3 -> ArtistsTab(state = state, onArtistClick = onArtistClick, coverUrl = viewModel::coverUrl)
-                else -> DownloadedTab(
-                    songs = state.downloaded,
-                    coverUrl = viewModel::coverUrl,
-                    onPlay = { index -> viewModel.play(state.downloaded, index) },
-                    onRemove = viewModel::removeDownload,
-                    onLongClick = { selectedSong = it },
-                    onManage = onManageDownloads,
-                )
+        val error = state.error
+        if (error != null && !state.loading) {
+            ErrorState(
+                message = error,
+                onRetry = viewModel::load,
+                retryLabel = stringResource(R.string.action_retry),
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.weight(1f),
+            ) { page ->
+                when (page) {
+                    0 -> PlaylistsTab(
+                        playlists = state.playlists,
+                        likedCount = state.starred.songs.size,
+                        onLikedClick = { viewModel.play(state.starred.songs) },
+                        onPlaylistClick = onPlaylistClick,
+                        coverUrl = viewModel::coverUrl,
+                    )
+                    1 -> SongsTab(viewModel = viewModel, onLongClick = { selectedSong = it })
+                    2 -> AlbumsTab(viewModel = viewModel, onAlbumClick = onAlbumClick)
+                    3 -> ArtistsTab(state = state, onArtistClick = onArtistClick, coverUrl = viewModel::coverUrl)
+                    else -> DownloadedTab(
+                        songs = state.downloaded,
+                        coverUrl = viewModel::coverUrl,
+                        onPlay = { index -> viewModel.play(state.downloaded, index) },
+                        onRemove = viewModel::removeDownload,
+                        onLongClick = { selectedSong = it },
+                        onManage = onManageDownloads,
+                    )
+                }
             }
         }
     }

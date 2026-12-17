@@ -67,6 +67,9 @@ class PlayerViewModel @Inject constructor(
 
     fun seekTo(positionMs: Long) = playback.seekTo(positionMs)
 
+    fun seekBy(deltaMs: Long) =
+        playback.seekTo((playback.positionMs.value + deltaMs).coerceAtLeast(0))
+
     fun next() = playback.seekToNext()
 
     fun previous() = playback.seekToPrevious()

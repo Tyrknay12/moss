@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -40,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -73,9 +76,7 @@ import dev.tyrknay.moss.feature.player.PlayerScreen
 import dev.tyrknay.moss.feature.settings.SettingsScreen
 
 private object Routes {
-    const val HOME = "home"
-    const val EXPLORE = "explore"
-    const val LIBRARY = "library"
+    const val MAIN = "main"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
     const val PLAYER = "player"
@@ -160,7 +161,7 @@ private fun LoadingScreen() {
     }
 }
 
-private data class TopLevelDestination(val route: String, val label: Int, val icon: ImageVector)
+private data class TopLevelDestination(val label: Int, val icon: ImageVector)
 
 @Composable
 private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: String?) {
@@ -168,11 +169,13 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val destinations = listOf(
-        TopLevelDestination(Routes.HOME, R.string.nav_home, Icons.Rounded.Home),
-        TopLevelDestination(Routes.EXPLORE, R.string.nav_explore, Icons.Rounded.Explore),
-        TopLevelDestination(Routes.LIBRARY, R.string.nav_library, Icons.Rounded.LibraryMusic),
+        TopLevelDestination(R.string.nav_home, Icons.Rounded.Home),
+        TopLevelDestination(R.string.nav_explore, Icons.Rounded.Explore),
+        TopLevelDestination(R.string.nav_library, Icons.Rounded.LibraryMusic),
     )
-    val topLevel = destinations.any { it.route == currentRoute }
+    val mainPager = rememberPagerState(pageCount = { destinations.size })
+    val scope = rememberCoroutineScope()
+    val topLevel = currentRoute == Routes.MAIN
     val showBottomBar = currentRoute !in setOf(
         Routes.PLAYER,
         Routes.LYRICS,
@@ -201,15 +204,11 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
                     )
                     if (topLevel) {
                         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                            destinations.forEach { destination ->
+                            destinations.forEachIndexed { index, destination ->
                                 NavigationBarItem(
-                                    selected = currentRoute == destination.route,
+                                    selected = mainPager.currentPage == index,
                                     onClick = {
-                                        navController.navigate(destination.route) {
-                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
+                                        scope.launch { mainPager.animateScrollToPage(index) }
                                     },
                                     icon = { Icon(destination.icon, contentDescription = null) },
                                     label = { Text(stringResource(destination.label)) },
@@ -224,37 +223,36 @@ private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: S
         Column(Modifier.padding(padding).fillMaxSize()) {
             NavHost(
                 navController = navController,
-                startDestination = Routes.HOME,
+                startDestination = Routes.MAIN,
                 modifier = Modifier.weight(1f),
             ) {
-            composable(Routes.HOME) {
+            composable(Routes.MAIN) {
                 Box(Modifier.statusBarsPadding()) {
-                    HomeScreen(
-                        onAlbumClick = { navController.navigate(Routes.album(it)) },
-                        onArtistClick = { navController.navigate(Routes.artist(it)) },
-                        onPlaylistClick = { navController.navigate(Routes.playlist(it)) },
-                        onSearch = { navController.navigate(Routes.SEARCH) },
-                        onSettings = { navController.navigate(Routes.SETTINGS) },
-                    )
-                }
-            }
-            composable(Routes.EXPLORE) {
-                Box(Modifier.statusBarsPadding()) {
-                    ExploreScreen(
-                        onAlbumClick = { navController.navigate(Routes.album(it)) },
-                        onSearch = { navController.navigate(Routes.SEARCH) },
-                    )
-                }
-            }
-            composable(Routes.LIBRARY) {
-                Box(Modifier.statusBarsPadding()) {
-                    LibraryScreen(
-                        onPlaylistClick = { navController.navigate(Routes.playlist(it)) },
-                        onArtistClick = { navController.navigate(Routes.artist(it)) },
-                        onAlbumClick = { navController.navigate(Routes.album(it)) },
-                        onSettings = { navController.navigate(Routes.SETTINGS) },
-                        onManageDownloads = { navController.navigate(Routes.DOWNLOADS) },
-                    )
+                    HorizontalPager(
+                        state = mainPager,
+                        modifier = Modifier.fillMaxSize(),
+                    ) { page ->
+                        when (page) {
+                            0 -> HomeScreen(
+                                onAlbumClick = { navController.navigate(Routes.album(it)) },
+                                onArtistClick = { navController.navigate(Routes.artist(it)) },
+                                onPlaylistClick = { navController.navigate(Routes.playlist(it)) },
+                                onSearch = { navController.navigate(Routes.SEARCH) },
+                                onSettings = { navController.navigate(Routes.SETTINGS) },
+                            )
+                            1 -> ExploreScreen(
+                                onAlbumClick = { navController.navigate(Routes.album(it)) },
+                                onSearch = { navController.navigate(Routes.SEARCH) },
+                            )
+                            else -> LibraryScreen(
+                                onPlaylistClick = { navController.navigate(Routes.playlist(it)) },
+                                onArtistClick = { navController.navigate(Routes.artist(it)) },
+                                onAlbumClick = { navController.navigate(Routes.album(it)) },
+                                onSettings = { navController.navigate(Routes.SETTINGS) },
+                                onManageDownloads = { navController.navigate(Routes.DOWNLOADS) },
+                            )
+                        }
+                    }
                 }
             }
             composable(Routes.SEARCH) {
