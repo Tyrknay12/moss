@@ -53,7 +53,8 @@ class ConnectivityObserver @Inject constructor(
             }
 
             override fun onLost(network: Network) {
-                trySend(false)
+                // Another network may already have taken over.
+                trySend(isCurrentlyOnline())
             }
 
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
