@@ -124,7 +124,7 @@ fun LibraryScreen(
         if (error != null && !state.loading) {
             ErrorState(
                 message = genericErrorMessage(),
-                onRetry = viewModel::load,
+                onRetry = { viewModel.load(force = true) },
                 retryLabel = stringResource(R.string.action_retry),
                 modifier = Modifier.weight(1f),
             )

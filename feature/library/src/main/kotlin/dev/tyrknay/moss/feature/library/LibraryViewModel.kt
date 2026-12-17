@@ -58,7 +58,12 @@ class LibraryViewModel @Inject constructor(
         load()
     }
 
-    fun load() {
+    private var lastLoadedAt = 0L
+
+    fun load(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastLoadedAt < RELOAD_THROTTLE_MS) return
+        lastLoadedAt = now
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             runCatching {
@@ -112,4 +117,8 @@ class LibraryViewModel @Inject constructor(
 
     fun coverUrl(coverArtId: String?, size: Int = 512): String? =
         musicRepository.coverArtUrl(coverArtId, size)
+
+    private companion object {
+        const val RELOAD_THROTTLE_MS = 30_000L
+    }
 }
