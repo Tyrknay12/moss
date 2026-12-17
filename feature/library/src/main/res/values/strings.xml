@@ -109,4 +109,8 @@
     <string name="downloads_failed">Download failed</string>
     <string name="downloads_done">Downloaded</string>
     <string name="downloads_manage">Manage</string>
+    <string name="home_listen_again">Listen again</string>
+    <string name="home_frequent">On repeat</string>
+    <string name="explore_random_albums">Random albums</string>
+    <string name="explore_artists">Artists</string>
 </resources>

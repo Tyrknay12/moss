@@ -109,4 +109,8 @@
     <string name="downloads_failed">Ошибка загрузки</string>
     <string name="downloads_done">Скачано</string>
     <string name="downloads_manage">Управлять</string>
+    <string name="home_listen_again">Слушай снова</string>
+    <string name="home_frequent">Часто слушаешь</string>
+    <string name="explore_random_albums">Случайные альбомы</string>
+    <string name="explore_artists">Исполнители</string>
 </resources>

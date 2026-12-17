@@ -44,6 +44,8 @@ data class HomeFeed(
     val playlists: List<Playlist> = emptyList(),
     val starred: Starred = Starred(emptyList(), emptyList(), emptyList()),
     val genres: List<Genre> = emptyList(),
+    val recentSongs: List<Song> = emptyList(),
+    val frequentAlbums: List<Album> = emptyList(),
 )
 
 /**
@@ -70,6 +72,12 @@ class MusicRepository @Inject constructor(
         val playlists = async { runCatching { api.getPlaylists() }.getOrDefault(emptyList()) }
         val starred = async { runCatching { api.getStarred2() }.getOrDefault(Starred(emptyList(), emptyList(), emptyList())) }
         val genres = async { runCatching { api.getGenres() }.getOrDefault(emptyList()) }
+        val recentSongs = async {
+            runCatching { db.recentPlayDao().recentSongs(20) }.getOrDefault(emptyList()).map { it.toDomain() }
+        }
+        val frequentAlbums = async {
+            runCatching { api.getAlbumList2(AlbumListType.Frequent, size = 20) }.getOrDefault(emptyList())
+        }
         val feed = HomeFeed(
             recentlyPlayed = recent.await(),
             newest = newest.await(),
@@ -77,9 +85,11 @@ class MusicRepository @Inject constructor(
             playlists = playlists.await(),
             starred = starred.await(),
             genres = genres.await(),
+            recentSongs = recentSongs.await(),
+            frequentAlbums = frequentAlbums.await(),
         )
-        cacheAlbums(feed.recentlyPlayed + feed.newest)
-        cacheSongs(feed.randomSongs + feed.starred.songs)
+        cacheAlbums(feed.recentlyPlayed + feed.newest + feed.frequentAlbums)
+        cacheSongs(feed.randomSongs + feed.starred.songs + feed.recentSongs)
         cacheArtists(feed.starred.artists)
         cacheAlbums(feed.starred.albums)
         cachePlaylists(feed.playlists)
@@ -124,6 +134,9 @@ class MusicRepository @Inject constructor(
     suspend fun song(id: String): Song? = api.getSong(id)?.also { cacheSongs(listOf(it)) }
 
     suspend fun cachedSong(id: String): Song? = songDao.getById(id)?.toDomain()
+
+    suspend fun randomAlbums(size: Int = 20): List<Album> =
+        api.getAlbumList2(AlbumListType.Random, size = size).also { cacheAlbums(it) }
 
     suspend fun newestAlbums(size: Int = 30): List<Album> =
         api.getAlbumList2(AlbumListType.Newest, size = size).also { cacheAlbums(it) }

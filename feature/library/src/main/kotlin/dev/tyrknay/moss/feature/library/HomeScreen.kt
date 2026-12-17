@@ -172,10 +172,33 @@ fun HomeContent(
             }
         }
 
+        if (feed.recentSongs.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.home_listen_again)) }
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    itemsIndexed(feed.recentSongs, key = { _, song -> song.id }) { index, song ->
+                        SongTile(song = song, coverUrl = coverUrl(song.coverArtId, 320)) {
+                            onPlay(feed.recentSongs, index)
+                        }
+                    }
+                }
+            }
+        }
+
         if (feed.recentlyPlayed.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.home_recent)) }
             item {
                 AlbumCarousel(feed.recentlyPlayed, coverUrl, onAlbumClick)
+            }
+        }
+
+        if (feed.frequentAlbums.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.home_frequent)) }
+            item {
+                AlbumCarousel(feed.frequentAlbums, coverUrl, onAlbumClick)
             }
         }
 

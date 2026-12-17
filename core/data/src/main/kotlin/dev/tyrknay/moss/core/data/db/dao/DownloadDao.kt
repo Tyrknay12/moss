@@ -8,6 +8,7 @@ import dev.tyrknay.moss.core.data.db.entity.DownloadEntity
 import dev.tyrknay.moss.core.data.db.entity.LyricsEntity
 import dev.tyrknay.moss.core.data.db.entity.RecentPlayEntity
 import dev.tyrknay.moss.core.data.db.entity.SearchHistoryEntity
+import dev.tyrknay.moss.core.data.db.entity.SongEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -77,6 +78,9 @@ interface RecentPlayDao {
 
     @Query("SELECT * FROM recent_plays ORDER BY playedAt DESC LIMIT :limit")
     fun observeRecent(limit: Int = 20): Flow<List<RecentPlayEntity>>
+
+    @Query("SELECT s.* FROM songs s INNER JOIN recent_plays r ON r.songId = s.id ORDER BY r.playedAt DESC LIMIT :limit")
+    suspend fun recentSongs(limit: Int): List<SongEntity>
 
     @Query("DELETE FROM recent_plays")
     suspend fun clear()
