@@ -9,6 +9,9 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.tyrknay.moss.core.data.prefs.SettingsRepository
 import dev.tyrknay.moss.core.data.repository.MusicRepository
@@ -48,6 +51,7 @@ class PlaybackConnection @Inject constructor(
     val positionMs: StateFlow<Long> = _positionMs.asStateFlow()
 
     private var controller: MediaController? = null
+    private var controllerFuture: ListenableFuture<MediaController>? = null
     private var cachedTimeline: Any? = null
     private var cachedQueue: List<QueueItem> = emptyList()
     private var cachedCount = -1
@@ -68,6 +72,7 @@ class PlaybackConnection @Inject constructor(
         if (controller != null) return
         val token = SessionToken(context, ComponentName(context, MossPlaybackService::class.java))
         val future = MediaController.Builder(context, token).buildAsync()
+        controllerFuture = future
         future.addListener(
             {
                 runCatching { future.get() }
@@ -88,7 +93,7 @@ class PlaybackConnection @Inject constructor(
 
     suspend fun playSongs(songs: List<Song>, startIndex: Int = 0, positionMs: Long = 0L) {
         if (songs.isEmpty()) return
-        val mediaController = controller ?: return
+        val mediaController = awaitController() ?: return
         val settings = settingsRepository.settings.first()
         val items = songs.map { it.toMediaItem(settings.streamQuality) }
         mediaController.setMediaItems(items, startIndex.coerceIn(items.indices), positionMs)
@@ -99,7 +104,7 @@ class PlaybackConnection @Inject constructor(
     suspend fun playSong(song: Song) = playSongs(listOf(song))
 
     suspend fun playNext(song: Song) {
-        val mediaController = controller ?: return
+        val mediaController = awaitController() ?: return
         val settings = settingsRepository.settings.first()
         val index = (mediaController.currentMediaItemIndex + 1)
             .coerceIn(0, mediaController.mediaItemCount)
@@ -107,7 +112,7 @@ class PlaybackConnection @Inject constructor(
     }
 
     suspend fun addToQueue(song: Song) {
-        val mediaController = controller ?: return
+        val mediaController = awaitController() ?: return
         val settings = settingsRepository.settings.first()
         mediaController.addMediaItem(song.toMediaItem(settings.streamQuality))
     }
@@ -184,6 +189,21 @@ class PlaybackConnection @Inject constructor(
     }
 
     fun clearError() = _state.update { it.copy(error = null) }
+
+    /** Waits for the service connection, so a tap right after launch is not lost. */
+    private suspend fun awaitController(): MediaController? {
+        controller?.let { return it }
+        val future = controllerFuture ?: return null
+        return suspendCancellableCoroutine { continuation ->
+            future.addListener(
+                {
+                    val result = runCatching { future.get() }.getOrNull()
+                    if (result != null) continuation.resume(result) else continuation.resume(null)
+                },
+                ContextCompat.getMainExecutor(context),
+            )
+        }
+    }
 
     private fun startPositionTicker() {
         positionJob?.cancel()
