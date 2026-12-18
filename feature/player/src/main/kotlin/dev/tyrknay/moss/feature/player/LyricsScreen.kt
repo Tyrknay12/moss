@@ -70,12 +70,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.tyrknay.moss.core.model.LyricLine
 import dev.tyrknay.moss.core.ui.artwork.ArtworkColors
 import dev.tyrknay.moss.core.ui.artwork.CoverColors
-import dev.tyrknay.moss.core.ui.component.CoverArt
 import dev.tyrknay.moss.core.ui.component.EmptyState
 import dev.tyrknay.moss.core.ui.util.toDurationLabel
 import kotlinx.coroutines.delay
@@ -97,14 +99,20 @@ fun LyricsScreen(
     val artist by viewModel.trackArtist.collectAsStateWithLifecycle()
     val artwork by viewModel.trackArtwork.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         if (!artwork.isNullOrBlank()) {
-            CoverArt(
-                url = artwork,
+            AsyncImage(
+                // Only a tiny bitmap is needed behind the blur and the scrim.
+                model = ImageRequest.Builder(context)
+                    .data(artwork)
+                    .size(96)
+                    .allowHardware(false)
+                    .build(),
                 contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().blur(72.dp),
-                shape = RoundedCornerShape(0.dp),
             )
             Box(
                 Modifier.fillMaxSize().background(
