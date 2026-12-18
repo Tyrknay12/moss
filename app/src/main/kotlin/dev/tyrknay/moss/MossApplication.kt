@@ -5,6 +5,8 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import dev.tyrknay.moss.core.data.connectivity.ConnectivityObserver
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +50,17 @@ class MossApplication : Application(), Configuration.Provider, ImageLoaderFactor
         return ImageLoader.Builder(this)
             .okHttpClient(imageClient)
             .dispatcher(imageExecutor.asCoroutineDispatcher())
+            .memoryCache {
+                MemoryCache.Builder(this)
+                    .maxSizePercent(0.20)
+                    .build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(256L * 1024 * 1024)
+                    .build()
+            }
             .crossfade(true)
             .respectCacheHeaders(false)
             .build()
