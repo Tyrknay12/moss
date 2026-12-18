@@ -76,7 +76,7 @@ class DownloadWorker @AssistedInject constructor(
         var lastReport = 0L
         val result = downloader.download(url, partFile, finalFile) { written, total ->
             val now = System.currentTimeMillis()
-            if (now - lastReport > 500) {
+            if (now - lastReport > 2_000) {
                 lastReport = now
                 updateProgress(written, total)
                 runCatching { setForeground(foregroundInfo(song.title, written, total)) }
