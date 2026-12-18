@@ -73,9 +73,8 @@ class MossPlaybackService : MediaLibraryService() {
     private val downloadedFiles = ConcurrentHashMap<String, String>()
 
     private lateinit var playerA: ExoPlayer
-    private lateinit var playerB: ExoPlayer
     private lateinit var player: ExoPlayer
-    private lateinit var standby: ExoPlayer
+    private var standby: ExoPlayer? = null
     private var crossfadeJob: Job? = null
     private var crossfadeSeconds = 0
     private var audioFocusRequest: AudioFocusRequest? = null
@@ -126,9 +125,7 @@ class MossPlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         playerA = buildPlayer()
-        playerB = buildPlayer()
         player = playerA
-        standby = playerB
 
         mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
             .setBitmapLoader(bitmapLoader)
@@ -180,8 +177,10 @@ class MossPlaybackService : MediaLibraryService() {
         castPlayer?.release()
         castPlayer = null
         mediaSession?.run { release() }
-        playerA.release()
-        playerB.release()
+        buildSet {
+            add(playerA)
+            standby?.let { add(it) }
+        }.forEach { it.release() }
         mediaSession = null
         super.onDestroy()
     }
@@ -293,24 +292,24 @@ class MossPlaybackService : MediaLibraryService() {
                         pausedForFocusLoss = false
                         resumeOnFocusGain = false
                         player.pause()
-                        standby.pause()
+                        standby?.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                         pausedForFocusLoss = true
                         resumeOnFocusGain = player.playWhenReady
                         player.pause()
-                        standby.pause()
+                        standby?.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                         ducked = true
                         player.volume = 0.2f
-                        standby.volume = 0.2f
+                        standby?.volume = 0.2f
                     }
                     AudioManager.AUDIOFOCUS_GAIN -> {
                         ducked = false
                         pausedForFocusLoss = false
                         applyVolume()
-                        standby.volume = 1f
+                        standby?.volume = 1f
                         if (resumeOnFocusGain) player.play()
                         resumeOnFocusGain = false
                     }
@@ -354,7 +353,7 @@ class MossPlaybackService : MediaLibraryService() {
     private fun startCrossfade(remainingMs: Long) {
         crossfadeJob = scope.launch {
             val old = player
-            val next = standby
+            val next = standby ?: buildPlayer().also { standby = it }
             val nextIndex = old.currentMediaItemIndex + 1
             if (nextIndex !in 0 until old.mediaItemCount) return@launch
             val items = (0 until old.mediaItemCount).map { old.getMediaItemAt(it) }
