@@ -67,7 +67,8 @@ class MusicRepository @Inject constructor(
 
     fun observeSettings(): Flow<AppSettings> = settings.settings
 
-    suspend fun homeFeed(): HomeFeed = coroutineScope {
+    suspend fun homeFeed(): HomeFeed = withContext(Dispatchers.Default) {
+        coroutineScope {
         val recent = async { runCatching { api.getAlbumList2(AlbumListType.Recent, size = 20) }.getOrDefault(emptyList()) }
         val newest = async { runCatching { api.getAlbumList2(AlbumListType.Newest, size = 20) }.getOrDefault(emptyList()) }
         val random = async { runCatching { api.getRandomSongs(size = 30) }.getOrDefault(emptyList()) }
@@ -96,6 +97,7 @@ class MusicRepository @Inject constructor(
         cacheAlbums(feed.starred.albums)
         cachePlaylists(feed.playlists)
         feed
+        }
     }
 
     fun albumPager(type: AlbumListType): Flow<PagingData<Album>> = Pager(
