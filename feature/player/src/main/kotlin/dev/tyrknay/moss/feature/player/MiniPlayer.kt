@@ -22,8 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.Text
@@ -54,12 +52,11 @@ fun MiniPlayer(
     viewModel: PlayerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.playbackState.collectAsStateWithLifecycle()
-    val position by viewModel.positionMs.collectAsStateWithLifecycle()
     MiniPlayerContent(
         current = state.current,
         isPlaying = state.isPlaying,
         isBuffering = state.isBuffering,
-        positionMs = position,
+        positionMs = { viewModel.positionMs.value },
         durationMs = state.durationMs,
         onOpen = onOpen,
         onPlayPause = viewModel::togglePlayPause,
@@ -74,7 +71,7 @@ fun MiniPlayer(
 fun MiniPlayerContent(
     current: QueueItem?,
     isPlaying: Boolean,
-    positionMs: Long,
+    positionMs: () -> Long,
     isBuffering: Boolean = false,
     durationMs: Long,
     onOpen: () -> Unit,
@@ -141,13 +138,8 @@ fun MiniPlayerContent(
     ) {
         Column {
             val duration = durationMs.coerceAtLeast(1)
-            val progress by animateFloatAsState(
-                targetValue = (positionMs.toFloat() / duration).coerceIn(0f, 1f),
-                animationSpec = tween(400),
-                label = "miniProgress",
-            )
             LinearProgressIndicator(
-                progress = { progress },
+                progress = { (positionMs().toFloat() / duration).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().height(2.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,

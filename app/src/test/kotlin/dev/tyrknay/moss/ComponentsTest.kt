@@ -83,7 +83,7 @@ class ComponentsTest {
                         durationMs = 210_000,
                     ),
                     isPlaying = true,
-                    positionMs = 60_000,
+                    positionMs = { 60_000 },
                     durationMs = 210_000,
                     onOpen = {},
                     onPlayPause = { toggled = true },

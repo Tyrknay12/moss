@@ -93,7 +93,7 @@ class ScreenshotTest {
                     durationMs = 210_000,
                 ),
                 isPlaying = true,
-                positionMs = 72_000,
+                positionMs = { 72_000 },
                 durationMs = 210_000,
                 onOpen = {},
                 onPlayPause = {},
