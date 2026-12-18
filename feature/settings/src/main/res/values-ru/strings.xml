@@ -89,4 +89,5 @@
         <item quantity="many">%1$d файлов · %2$s</item>
         <item quantity="other">%1$d файла · %2$s</item>
     </plurals>
+    <string name="settings_update_no_sha">В фиде нет SHA-256, целостность APK не проверяется.</string>
 </resources>

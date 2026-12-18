@@ -532,6 +532,14 @@ private fun UpdateSection(
                             modifier = Modifier.padding(top = 4.dp),
                         )
                     }
+                    if (state.info.sha256.isNullOrBlank()) {
+                        Text(
+                            text = stringResource(R.string.settings_update_no_sha),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onDownload) { Text(stringResource(R.string.settings_update_download)) }
                         TextButton(onClick = onReset) { Text(stringResource(R.string.action_cancel)) }

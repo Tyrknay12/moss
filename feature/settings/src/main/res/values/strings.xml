@@ -87,4 +87,5 @@
         <item quantity="one">%1$d file · %2$s</item>
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
+    <string name="settings_update_no_sha">The feed has no SHA-256; the APK integrity is not verified.</string>
 </resources>
