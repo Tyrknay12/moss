@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: [self-hosted, moss-release]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
