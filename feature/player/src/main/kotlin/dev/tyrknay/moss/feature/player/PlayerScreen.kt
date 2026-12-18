@@ -123,7 +123,7 @@ fun PlayerScreen(
     val state by viewModel.playbackState.collectAsStateWithLifecycle()
     val position by viewModel.positionMs.collectAsStateWithLifecycle()
     val song by viewModel.currentSong.collectAsStateWithLifecycle()
-    val download by viewModel.downloadStatus.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val current = state.current ?: return
     val context = LocalContext.current
@@ -228,10 +228,10 @@ fun PlayerScreen(
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text(downloadLabel(download?.state, download?.progress ?: 0f)) },
+                            text = { Text(downloadLabel(downloadState)) },
                             leadingIcon = {
                                 Icon(
-                                    if (download?.state == DownloadState.DOWNLOADED) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
+                                    if (downloadState == DownloadState.DOWNLOADED) Icons.Rounded.DownloadDone else Icons.Rounded.Download,
                                     contentDescription = null,
                                 )
                             },
@@ -595,10 +595,10 @@ private fun AddToPlaylistSheet(
 }
 
 @Composable
-private fun downloadLabel(state: DownloadState?, progress: Float): String = when (state) {
+private fun downloadLabel(state: DownloadState?): String = when (state) {
     DownloadState.DOWNLOADED -> stringResource(R.string.player_downloaded)
     DownloadState.QUEUED -> stringResource(R.string.player_download_queued)
-    DownloadState.DOWNLOADING -> stringResource(R.string.player_download_progress, (progress * 100).roundToInt())
+    DownloadState.DOWNLOADING -> stringResource(R.string.player_download_queued)
     else -> stringResource(R.string.player_download)
 }
 

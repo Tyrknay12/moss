@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.tyrknay.moss.core.data.download.DownloadRepository
 import dev.tyrknay.moss.core.data.repository.MusicRepository
 import dev.tyrknay.moss.core.model.DownloadState
-import dev.tyrknay.moss.core.model.DownloadStatus
 import dev.tyrknay.moss.core.model.OfflineState
 import dev.tyrknay.moss.core.model.Playlist
 import dev.tyrknay.moss.core.model.Song
@@ -36,8 +35,8 @@ class PlayerViewModel @Inject constructor(
     private val _currentSong = MutableStateFlow<Song?>(null)
     val currentSong: StateFlow<Song?> = _currentSong.asStateFlow()
 
-    private val _downloadStatus = MutableStateFlow<DownloadStatus?>(null)
-    val downloadStatus: StateFlow<DownloadStatus?> = _downloadStatus.asStateFlow()
+    private val _downloadState = MutableStateFlow<DownloadState?>(null)
+    val downloadState: StateFlow<DownloadState?> = _downloadState.asStateFlow()
 
     private val _playlists = MutableStateFlow<List<Playlist>>(emptyList())
     val playlists: StateFlow<List<Playlist>> = _playlists.asStateFlow()
@@ -50,13 +49,16 @@ class PlayerViewModel @Inject constructor(
             playback.state.map { it.current?.id }.distinctUntilChanged().collectLatest { id ->
                 if (id == null) {
                     _currentSong.value = null
-                    _downloadStatus.value = null
+                    _downloadState.value = null
                     return@collectLatest
                 }
                 _currentSong.value = musicRepository.cachedSong(id)
                     ?: runCatching { musicRepository.song(id) }.getOrNull()
                 _offlineState.value = offlineStateRepository.stateFor(id)
-                downloadRepository.observeState(id).collect { _downloadStatus.value = it }
+                downloadRepository.observeState(id)
+                    .map { it?.state }
+                    .distinctUntilChanged()
+                    .collect { _downloadState.value = it }
             }
         }
     }
@@ -89,7 +91,7 @@ class PlayerViewModel @Inject constructor(
     fun toggleDownload() {
         val song = _currentSong.value ?: return
         viewModelScope.launch {
-            val state = _downloadStatus.value?.state
+            val state = _downloadState.value
             if (state == DownloadState.DOWNLOADED || state == DownloadState.QUEUED || state == DownloadState.DOWNLOADING) {
                 downloadRepository.remove(song.id)
             } else {
