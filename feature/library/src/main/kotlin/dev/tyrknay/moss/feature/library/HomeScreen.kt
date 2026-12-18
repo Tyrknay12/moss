@@ -74,16 +74,16 @@ fun HomeScreen(
         )
         is HomeUiState.Content -> HomeContent(
             feed = current.feed,
-            coverUrl = viewModel::coverUrl,
-            onPlay = viewModel::play,
-            onShuffle = viewModel::shuffle,
-            onGenreClick = viewModel::playGenre,
+            coverUrl = remember(viewModel) { viewModel::coverUrl },
+            onPlay = remember(viewModel) { viewModel::play },
+            onShuffle = remember(viewModel) { viewModel::shuffle },
+            onGenreClick = remember(viewModel) { viewModel::playGenre },
             onAlbumClick = onAlbumClick,
             onArtistClick = onArtistClick,
             onPlaylistClick = onPlaylistClick,
             onSearch = onSearch,
             onSettings = onSettings,
-            onRefresh = viewModel::refresh,
+            onRefresh = remember(viewModel) { viewModel::refresh },
         )
     }
 }

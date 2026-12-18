@@ -88,6 +88,8 @@ fun LibraryScreen(
         viewModel.load()
         onPauseOrDispose {}
     }
+    val coverUrl = remember(viewModel) { viewModel::coverUrl }
+    val play = remember(viewModel) { viewModel::play }
     val pagerState = androidx.compose.foundation.pager.rememberPagerState(pageCount = { tabs.size })
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
@@ -137,17 +139,17 @@ fun LibraryScreen(
                     0 -> PlaylistsTab(
                         playlists = state.playlists,
                         likedCount = state.starred.songs.size,
-                        onLikedClick = { viewModel.play(state.starred.songs) },
+                        onLikedClick = { play(state.starred.songs, 0) },
                         onPlaylistClick = onPlaylistClick,
-                        coverUrl = viewModel::coverUrl,
+                        coverUrl = coverUrl,
                     )
                     1 -> SongsTab(viewModel = viewModel, onLongClick = { selectedSong = it })
                     2 -> AlbumsTab(viewModel = viewModel, onAlbumClick = onAlbumClick)
                     3 -> ArtistsTab(state = state, onArtistClick = onArtistClick, coverUrl = viewModel::coverUrl)
                     else -> DownloadedTab(
                         songs = state.downloaded,
-                        coverUrl = viewModel::coverUrl,
-                        onPlay = { index -> viewModel.play(state.downloaded, index) },
+                        coverUrl = coverUrl,
+                        onPlay = { index -> play(state.downloaded, index) },
                         onRemove = viewModel::removeDownload,
                         onLongClick = { selectedSong = it },
                         onManage = onManageDownloads,
