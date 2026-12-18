@@ -30,8 +30,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -147,6 +151,11 @@ fun SearchScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val recent by viewModel.recentSearches.collectAsStateWithLifecycle()
+    // The text field is local, so typing does not recompose the result list.
+    var typed by rememberSaveable { mutableStateOf("") }
+    val results by remember { derivedStateOf { state.results } }
+    val loading by remember { derivedStateOf { state.loading } }
+    val error by remember { derivedStateOf { state.error } }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -159,14 +168,20 @@ fun SearchScreen(
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back))
             }
             OutlinedTextField(
-                value = state.query,
-                onValueChange = viewModel::onQueryChange,
+                value = typed,
+                onValueChange = {
+                    typed = it
+                    viewModel.onQueryChange(it)
+                },
                 modifier = Modifier.weight(1f).padding(end = 12.dp).focusRequester(focusRequester),
                 placeholder = { Text(stringResource(R.string.search_hint)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        IconButton(onClick = viewModel::clearQuery) {
+                    if (typed.isNotEmpty()) {
+                        IconButton(onClick = {
+                            typed = ""
+                            viewModel.clearQuery()
+                        }) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.action_close))
                         }
                     }
@@ -177,28 +192,31 @@ fun SearchScreen(
         }
 
         when {
-            state.query.isBlank() -> RecentSearches(
+            typed.isBlank() -> RecentSearches(
                 searches = recent,
-                onClick = viewModel::onQueryChange,
+                onClick = { query ->
+                    typed = query
+                    viewModel.onQueryChange(query)
+                },
                 onClear = viewModel::clearHistory,
             )
-            state.loading && state.results == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            loading && results == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            state.error != null -> ErrorState(
+            error != null -> ErrorState(
                 message = genericErrorMessage(),
-                onRetry = { viewModel.onQueryChange(state.query) },
+                onRetry = { viewModel.onQueryChange(typed) },
                 retryLabel = stringResource(R.string.action_retry),
                 modifier = Modifier.fillMaxSize(),
             )
-            state.results != null && state.results?.isEmpty == true -> EmptyState(
+            results != null && results?.isEmpty == true -> EmptyState(
                 icon = Icons.Rounded.SearchOff,
-                title = stringResource(R.string.search_no_results, state.query),
+                title = stringResource(R.string.search_no_results, typed),
                 message = stringResource(R.string.search_empty_message),
                 modifier = Modifier.fillMaxSize(),
             )
-            state.results != null -> SearchResultsContent(
-                results = state.results ?: return,
+            results != null -> SearchResultsContent(
+                results = results ?: return,
                 coverUrl = viewModel::coverUrl,
                 onAlbumClick = onAlbumClick,
                 onArtistClick = onArtistClick,
