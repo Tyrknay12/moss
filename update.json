@@ -1,7 +1,7 @@
 {
   "versionCode": 10204,
   "versionName": "1.2.4",
-  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.4/Moss-1.2.4-universal.apk",
-  "sha256": "51b73eea3884f93b918bb499a3734581070bfc5fc14c1b5b93fb7cf60ee1100c",
+  "apkUrl": "https://github.com/Tyrknay12/moss/releases/download/v1.2.4/app-universal-release.apk",
+  "sha256": "0e93b3daf8147e726004c0c320e1102ea1f5fe976025a23d20f29d016bf16e5e",
   "notes": "Optimizations, working downloads, Android Auto, Cast and crossfade."
 }
