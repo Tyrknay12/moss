@@ -88,6 +88,12 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
     fun lastUpdateCheckAt(): Long = fastPrefs.getLong(KEY_LAST_UPDATE_CHECK, 0L)
 
+    fun wasNotificationPermissionAsked(): Boolean = fastPrefs.getBoolean(KEY_NOTIFICATION_ASKED, false)
+
+    fun markNotificationPermissionAsked() {
+        fastPrefs.edit().putBoolean(KEY_NOTIFICATION_ASKED, true).apply()
+    }
+
     fun markUpdateChecked(now: Long = System.currentTimeMillis()) {
         fastPrefs.edit().putLong(KEY_LAST_UPDATE_CHECK, now).apply()
     }
@@ -113,6 +119,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
 
 private const val KEY_CACHE_LIMIT = "cache_limit_bytes"
 private const val KEY_LAST_UPDATE_CHECK = "last_update_check_at"
+private const val KEY_NOTIFICATION_ASKED = "notification_permission_asked"
 private const val DEFAULT_CACHE_LIMIT = 2L * 1024 * 1024 * 1024
 
 private inline fun <reified T : Enum<T>> String?.enumOr(default: T): T =

@@ -26,7 +26,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AppViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     connectivityObserver: ConnectivityObserver,
     updateRepository: UpdateRepository,
     precacheScheduler: PrecacheScheduler,
@@ -66,6 +66,12 @@ class AppViewModel @Inject constructor(
     fun postponeUpdate() {
         postponedUpdate.value = true
     }
+
+    fun shouldRequestNotificationPermission(): Boolean =
+        !settingsRepository.wasNotificationPermissionAsked()
+
+    fun onNotificationPermissionRequested() =
+        settingsRepository.markNotificationPermissionAsked()
 
     init {
         viewModelScope.launch {

@@ -39,8 +39,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            viewModel.shouldRequestNotificationPermission()
         ) {
+            viewModel.onNotificationPermissionRequested()
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
         setContent {
