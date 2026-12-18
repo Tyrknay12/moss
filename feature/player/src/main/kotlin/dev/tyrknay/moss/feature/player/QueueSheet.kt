@@ -2,6 +2,7 @@ package dev.tyrknay.moss.feature.player
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -131,12 +132,9 @@ fun QueueSheet(
                             IconButton(onClick = { onRemove(index) }) {
                                 Icon(Icons.Rounded.Close, stringResource(R.string.player_queue_remove))
                             }
-                            Icon(
-                                imageVector = Icons.Rounded.DragHandle,
-                                contentDescription = stringResource(R.string.player_queue_reorder),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Box(
                                 modifier = Modifier
-                                    .size(32.dp)
+                                    .size(48.dp)
                                     .pointerInput(Unit) {
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = {
@@ -166,7 +164,15 @@ fun QueueSheet(
                                             },
                                         )
                                     },
-                            )
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DragHandle,
+                                    contentDescription = stringResource(R.string.player_queue_reorder),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
                         }
                     }
                 }

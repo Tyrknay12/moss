@@ -105,7 +105,7 @@ fun MossApp(
         AuthState.Restoring -> LoadingScreen()
         AuthState.LoggedOut -> AuthScreen()
         is AuthState.LoggedIn -> {
-            MainShell(settings, isOnline, updateVersion)
+            MainShell(isOnline, updateVersion)
             InstallUpdateDialog(readyToInstall, onPostponeUpdate)
         }
     }
@@ -164,7 +164,7 @@ private fun LoadingScreen() {
 private data class TopLevelDestination(val label: Int, val icon: ImageVector)
 
 @Composable
-private fun MainShell(settings: AppSettings, isOnline: Boolean, updateVersion: String?) {
+private fun MainShell(isOnline: Boolean, updateVersion: String?) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route

@@ -42,17 +42,19 @@ class AppViewModel @Inject constructor(
 
     val updateState: StateFlow<UpdateState> = updateRepository.state
 
-    val availableUpdate: StateFlow<UpdateInfo?> = updateRepository.state
-        .map { state ->
+    private val postponedUpdate = MutableStateFlow(false)
+
+    val availableUpdate: StateFlow<UpdateInfo?> = combine(updateRepository.state, postponedUpdate) { state, postponed ->
+        if (postponed) {
+            null
+        } else {
             when (state) {
                 is UpdateState.Available -> state.info
                 is UpdateState.ReadyToInstall -> state.info
                 else -> null
             }
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    private val postponedUpdate = MutableStateFlow(false)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val readyToInstall: StateFlow<UpdateState.ReadyToInstall?> = combine(
         updateRepository.state,
