@@ -29,6 +29,8 @@ import dev.tyrknay.moss.core.model.Starred
 import dev.tyrknay.moss.core.model.StreamQuality
 import dev.tyrknay.moss.core.network.SubsonicApi
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -106,7 +108,9 @@ class MusicRepository @Inject constructor(
         pagingSourceFactory = { SongsPagingSource(api, db, query) },
     ).flow
 
-    suspend fun artists(): List<Artist> = api.getArtists().also { cacheArtists(it) }
+    suspend fun artists(): List<Artist> = withContext(Dispatchers.Default) {
+        api.getArtists().also { cacheArtists(it) }
+    }
 
     fun observeCachedArtists(): Flow<List<Artist>> = artistDao.observeAll().map { list -> list.map { it.toDomain() } }
 
@@ -120,13 +124,14 @@ class MusicRepository @Inject constructor(
             cacheAlbums(result.albums)
         }
 
-    suspend fun album(id: String): AlbumWithSongs? =
+    suspend fun album(id: String): AlbumWithSongs? = withContext(Dispatchers.Default) {
         api.getAlbum(id)?.also { result ->
             albumDao.upsertAll(listOf(result.album.toEntity()))
             cacheSongs(result.songs)
             // Keep the album/song relation even if the server omitted albumId on songs.
             songDao.upsertAll(result.songs.map { it.copy(albumId = result.album.id).toEntity() })
         }
+    }
 
     fun observeAlbumSongs(albumId: String): Flow<List<Song>> =
         songDao.observeAlbumSongs(albumId).map { list -> list.map { it.toDomain() } }
@@ -151,13 +156,14 @@ class MusicRepository @Inject constructor(
 
     suspend fun playlists(): List<Playlist> = api.getPlaylists().also { cachePlaylists(it) }
 
-    suspend fun playlist(id: String): PlaylistWithSongs? =
+    suspend fun playlist(id: String): PlaylistWithSongs? = withContext(Dispatchers.Default) {
         api.getPlaylist(id)?.also { result ->
             playlistDao.upsert(result.playlist.toEntity())
             cacheSongs(result.songs)
             playlistDao.clearSongs(id)
             playlistDao.upsertSongs(result.songs.mapIndexed { index, song -> dev.tyrknay.moss.core.data.db.entity.PlaylistSongEntity(id, song.id, index) })
         }
+    }
 
     fun observePlaylistSongs(playlistId: String): Flow<List<Song>> =
         songDao.observePlaylistSongs(playlistId).map { list -> list.map { it.toDomain() } }
@@ -187,7 +193,7 @@ class MusicRepository @Inject constructor(
         cacheSongs(result.songs)
     }
 
-    suspend fun search(query: String): SearchResults {
+    suspend fun search(query: String): SearchResults = withContext(Dispatchers.Default) {
         val result = api.search3(query)
         cacheArtists(result.artists)
         cacheAlbums(result.albums)
@@ -195,7 +201,7 @@ class MusicRepository @Inject constructor(
         if (query.isNotBlank()) {
             db.searchHistoryDao().upsert(SearchHistoryEntity(query.trim(), System.currentTimeMillis()))
         }
-        return result
+        result
     }
 
     fun observeRecentSearches(): Flow<List<String>> =
