@@ -76,10 +76,10 @@ class AppViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             settingsRepository.settings
-                .map { it.precacheEnabled to it.wifiOnlyDownloads }
+                .map { it.precacheEnabled }
                 .distinctUntilChanged()
-                .collect { (enabled, wifiOnly) ->
-                    if (enabled) precacheScheduler.schedule(wifiOnly) else precacheScheduler.cancel()
+                .collect { enabled ->
+                    if (enabled) precacheScheduler.schedule() else precacheScheduler.cancel()
                 }
         }
         viewModelScope.launch {

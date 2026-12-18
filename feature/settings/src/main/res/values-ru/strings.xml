@@ -34,7 +34,6 @@
     <string name="settings_clear_cache">Очистить кеш стрима</string>
     <string name="settings_downloads">Загрузки</string>
     <string name="settings_remove_downloads">Удалить все загрузки</string>
-    <string name="settings_wifi_only">Скачивать только по Wi-Fi</string>
     <string name="settings_backup">Резервная копия</string>
     <string name="settings_export">Экспорт настроек</string>
     <string name="settings_import">Импорт настроек</string>
@@ -90,4 +89,6 @@
         <item quantity="other">%1$d файла · %2$s</item>
     </plurals>
     <string name="settings_update_no_sha">В фиде нет SHA-256, целостность APK не проверяется.</string>
+    <string name="settings_allow_mobile_downloads">Скачивать через мобильную сеть</string>
+    <string name="settings_allow_mobile_downloads_desc">Иначе загрузки ждут Wi-Fi</string>
 </resources>

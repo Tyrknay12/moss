@@ -19,9 +19,9 @@ class PrecacheScheduler @Inject constructor(
 ) {
     private val workManager get() = WorkManager.getInstance(context)
 
-    fun schedule(wifiOnly: Boolean) {
+    fun schedule() {
         val request = PeriodicWorkRequestBuilder<PrecacheWorker>(12, TimeUnit.HOURS)
-            .setConstraints(constraints(wifiOnly, charging = true))
+            .setConstraints(constraints(charging = true))
             .build()
         workManager.enqueueUniquePeriodicWork(
             PrecacheWorker.UNIQUE_NAME,
@@ -34,16 +34,17 @@ class PrecacheScheduler @Inject constructor(
         workManager.cancelUniqueWork(PrecacheWorker.UNIQUE_NAME)
     }
 
-    fun runNow(wifiOnly: Boolean) {
+    fun runNow() {
         val request = OneTimeWorkRequestBuilder<PrecacheWorker>()
-            .setConstraints(constraints(wifiOnly))
+            .setConstraints(constraints())
             .build()
         workManager.enqueueUniqueWork(PrecacheWorker.ONCE_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
-    private fun constraints(wifiOnly: Boolean, charging: Boolean = false): Constraints =
+    private fun constraints(charging: Boolean = false): Constraints =
         Constraints.Builder()
-            .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+            // Background pre-cache never spends mobile traffic.
+            .setRequiredNetworkType(NetworkType.UNMETERED)
             .setRequiresBatteryNotLow(true)
             .setRequiresCharging(charging)
             .build()

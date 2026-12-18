@@ -34,7 +34,6 @@
     <string name="settings_clear_cache">Clear stream cache</string>
     <string name="settings_downloads">Downloads</string>
     <string name="settings_remove_downloads">Remove all downloads</string>
-    <string name="settings_wifi_only">Download on Wi-Fi only</string>
     <string name="settings_backup">Backup</string>
     <string name="settings_export">Export settings</string>
     <string name="settings_import">Import settings</string>
@@ -88,4 +87,6 @@
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
     <string name="settings_update_no_sha">The feed has no SHA-256; the APK integrity is not verified.</string>
+    <string name="settings_allow_mobile_downloads">Download over mobile data</string>
+    <string name="settings_allow_mobile_downloads_desc">Otherwise downloads wait for Wi-Fi</string>
 </resources>

@@ -324,10 +324,10 @@ fun SettingsScreen(
         }
         item {
             SwitchRow(
-                title = stringResource(R.string.settings_wifi_only),
-                subtitle = null,
-                checked = settings.wifiOnlyDownloads,
-                onCheckedChange = viewModel::setWifiOnly,
+                title = stringResource(R.string.settings_allow_mobile_downloads),
+                subtitle = stringResource(R.string.settings_allow_mobile_downloads_desc),
+                checked = !settings.wifiOnlyDownloads,
+                onCheckedChange = { allowed -> viewModel.setWifiOnly(!allowed) },
             )
         }
         item {

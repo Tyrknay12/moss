@@ -79,7 +79,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setPrecacheEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setPrecacheEnabled(enabled) }
 
-    fun precacheNow() = precacheScheduler.runNow(settings.value.wifiOnlyDownloads)
+    fun precacheNow() = precacheScheduler.runNow()
 
     fun setReplayGain(enabled: Boolean) = viewModelScope.launch { settingsRepository.setReplayGainEnabled(enabled) }
 
