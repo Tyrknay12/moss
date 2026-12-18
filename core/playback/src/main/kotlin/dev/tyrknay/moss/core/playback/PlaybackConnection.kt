@@ -24,6 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -208,13 +211,20 @@ class PlaybackConnection @Inject constructor(
     private fun startPositionTicker() {
         positionJob?.cancel()
         positionJob = scope.launch {
-            while (isActive) {
-                val mediaController = controller
-                if (mediaController != null) {
-                    _positionMs.value = mediaController.currentPosition.coerceAtLeast(0)
+            // No subscribers (screen off / app in background) means no ticks.
+            _positionMs.subscriptionCount
+                .map { it > 0 }
+                .distinctUntilChanged()
+                .collectLatest { hasSubscribers ->
+                    if (!hasSubscribers) return@collectLatest
+                    while (isActive) {
+                        val mediaController = controller
+                        if (mediaController != null) {
+                            _positionMs.value = mediaController.currentPosition.coerceAtLeast(0)
+                        }
+                        delay(if (mediaController?.isPlaying == true) 250 else 1_000)
+                    }
                 }
-                delay(if (mediaController?.isPlaying == true) 250 else 1000)
-            }
         }
     }
 

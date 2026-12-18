@@ -44,6 +44,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
@@ -86,6 +89,7 @@ class MossPlaybackService : MediaLibraryService() {
     private var startedScrobbleFor: String? = null
     private var submittedScrobbleFor: String? = null
 
+    private val isPlayingState = MutableStateFlow(false)
     private var appSettings = AppSettings()
     private var replayGainFactor = 1f
     private var userVolume = 1f
@@ -212,6 +216,7 @@ class MossPlaybackService : MediaLibraryService() {
                 castPlayer = cp
                 mediaSession?.setPlayer(cp)
                 player.pause()
+                isPlayingState.value = false
             }.onFailure { Timber.w(it, "Cast start failed") }
         }
     }
@@ -247,6 +252,7 @@ class MossPlaybackService : MediaLibraryService() {
         mediaSession?.setPlayer(player)
         runCatching { player.seekTo(index, position) }
         player.playWhenReady = playing
+        isPlayingState.value = playing
         cp.release()
     }
 
@@ -312,10 +318,14 @@ class MossPlaybackService : MediaLibraryService() {
 
     private fun startCrossfadeWatcher() {
         scope.launch {
-            while (isActive) {
-                delay(200)
-                maybeCrossfade()
-            }
+            isPlayingState
+                .collectLatest { playing ->
+                    if (!playing) return@collectLatest
+                    while (isActive) {
+                        maybeCrossfade()
+                        delay(500)
+                    }
+                }
         }
     }
 
@@ -362,6 +372,7 @@ class MossPlaybackService : MediaLibraryService() {
                 player = next
                 standby = old
                 mediaSession?.setPlayer(next)
+                isPlayingState.value = next.isPlaying
                 swapped = true
                 applyReplayGain(next.currentMediaItem?.mediaId)
                 Timber.d("Crossfade complete")
@@ -443,7 +454,10 @@ class MossPlaybackService : MediaLibraryService() {
     private fun startScrobbleWatcher() {
         scrobbleJob?.cancel()
         scrobbleJob = scope.launch {
-            while (isActive) {
+            isPlayingState
+                .collectLatest { playing ->
+                    if (!playing) return@collectLatest
+                    while (isActive) {
                 val item = player.currentMediaItem
                 val id = item?.mediaId
                 if (id != null && player.isPlaying) {
@@ -464,8 +478,9 @@ class MossPlaybackService : MediaLibraryService() {
                         }
                     }
                 }
-                delay(1000)
-            }
+                        delay(1_000)
+                    }
+                }
         }
     }
 
