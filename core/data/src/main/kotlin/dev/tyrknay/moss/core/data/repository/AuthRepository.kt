@@ -59,6 +59,16 @@ class AuthRepository @Inject constructor(
             authMode = stored.authMode,
             serverInfo = cachedInfo,
         )
+        val freshInfo = cachedInfo != null &&
+            System.currentTimeMillis() - stored.serverInfoFetchedAt < SERVER_INFO_TTL_MS
+        if (freshInfo) {
+            _state.value = AuthState.LoggedIn(
+                profile = ConnectionProfile(stored.serverUrl, stored.username, stored.authMode),
+                serverInfo = cachedInfo,
+                offline = false,
+            )
+            return
+        }
         _state.value = AuthState.LoggedIn(
             profile = ConnectionProfile(stored.serverUrl, stored.username, stored.authMode),
             serverInfo = cachedInfo,
@@ -111,6 +121,7 @@ class AuthRepository @Inject constructor(
                 serverType = info.serverType,
                 openSubsonic = info.openSubsonic,
                 extensions = info.extensions.toList(),
+                serverInfoFetchedAt = System.currentTimeMillis(),
             )
             credentialStore.save(stored)
             _state.value = AuthState.LoggedIn(
@@ -160,6 +171,8 @@ class AuthRepository @Inject constructor(
     }
 
     companion object {
+        private const val SERVER_INFO_TTL_MS = 6L * 60 * 60 * 1000
+
         fun normalizeServerUrl(raw: String): okhttp3.HttpUrl? {
             val trimmed = raw.trim().trimEnd('/')
             if (trimmed.isEmpty()) return null
@@ -186,6 +199,7 @@ private fun StoredCredentials.withServerInfo(info: ServerInfo): StoredCredential
     serverType = info.serverType,
     openSubsonic = info.openSubsonic,
     extensions = info.extensions.toList(),
+    serverInfoFetchedAt = System.currentTimeMillis(),
 )
 
 private fun StoredCredentials.toServerInfo(): ServerInfo? {

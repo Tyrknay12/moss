@@ -36,6 +36,7 @@ data class StoredCredentials(
     val serverType: String? = null,
     val openSubsonic: Boolean = false,
     val extensions: List<String> = emptyList(),
+    val serverInfoFetchedAt: Long = 0L,
 )
 
 interface CredentialStore {
