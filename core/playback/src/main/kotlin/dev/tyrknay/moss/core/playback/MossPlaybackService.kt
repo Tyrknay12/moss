@@ -267,6 +267,7 @@ class MossPlaybackService : MediaLibraryService() {
             false,
         )
         .setHandleAudioBecomingNoisy(true)
+        .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
 
     private fun requestAudioFocus() {
