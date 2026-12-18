@@ -66,6 +66,7 @@ class PrecacheWorker @AssistedInject constructor(
             runCatching {
                 CacheWriter(dataSource, DataSpec(url.toUri()), null, null).cache()
             }.onFailure { Timber.i(it, "Precache failed for %s", song.id) }
+            runCatching { dataSource.close() }
         }
         Result.success()
     }

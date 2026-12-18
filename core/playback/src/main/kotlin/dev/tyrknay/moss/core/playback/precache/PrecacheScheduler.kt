@@ -21,7 +21,7 @@ class PrecacheScheduler @Inject constructor(
 
     fun schedule(wifiOnly: Boolean) {
         val request = PeriodicWorkRequestBuilder<PrecacheWorker>(12, TimeUnit.HOURS)
-            .setConstraints(constraints(wifiOnly))
+            .setConstraints(constraints(wifiOnly, charging = true))
             .build()
         workManager.enqueueUniquePeriodicWork(
             PrecacheWorker.UNIQUE_NAME,
@@ -41,8 +41,10 @@ class PrecacheScheduler @Inject constructor(
         workManager.enqueueUniqueWork(PrecacheWorker.ONCE_NAME, ExistingWorkPolicy.KEEP, request)
     }
 
-    private fun constraints(wifiOnly: Boolean): Constraints = Constraints.Builder()
-        .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
-        .setRequiresBatteryNotLow(true)
-        .build()
+    private fun constraints(wifiOnly: Boolean, charging: Boolean = false): Constraints =
+        Constraints.Builder()
+            .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(true)
+            .setRequiresCharging(charging)
+            .build()
 }
