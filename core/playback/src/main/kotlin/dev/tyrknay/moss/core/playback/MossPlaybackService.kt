@@ -80,6 +80,9 @@ class MossPlaybackService : MediaLibraryService() {
     private var crossfadeSeconds = 0
     private var audioFocusRequest: AudioFocusRequest? = null
     private var resumeOnFocusGain = false
+    private var focusHeld = false
+    private var pausedForFocusLoss = false
+    private var ducked = false
     private var mediaSession: MediaLibrarySession? = null
     private var castContext: CastContext? = null
     private var castPlayer: CastPlayer? = null
@@ -102,7 +105,7 @@ class MossPlaybackService : MediaLibraryService() {
             }
 
             override fun onVolumeChanged(volume: Float) {
-                if (!applyingVolume && replayGainFactor > 0f) {
+                if (!applyingVolume && !ducked && replayGainFactor > 0f) {
                     userVolume = (volume / replayGainFactor).coerceIn(0f, 1f)
                 }
             }
@@ -126,7 +129,6 @@ class MossPlaybackService : MediaLibraryService() {
         playerB = buildPlayer()
         player = playerA
         standby = playerB
-        requestAudioFocus()
 
         mediaSession = MediaLibrarySession.Builder(this, player, SessionCallback())
             .setBitmapLoader(bitmapLoader)
@@ -276,7 +278,8 @@ class MossPlaybackService : MediaLibraryService() {
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
 
-    private fun requestAudioFocus() {
+    private fun requestAudioFocusIfNeeded() {
+        if (focusHeld) return
         val attributes = android.media.AudioAttributes.Builder()
             .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
             .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
@@ -286,34 +289,43 @@ class MossPlaybackService : MediaLibraryService() {
             .setOnAudioFocusChangeListener { change ->
                 when (change) {
                     AudioManager.AUDIOFOCUS_LOSS -> {
+                        focusHeld = false
+                        pausedForFocusLoss = false
                         resumeOnFocusGain = false
                         player.pause()
                         standby.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                        pausedForFocusLoss = true
                         resumeOnFocusGain = player.playWhenReady
                         player.pause()
                         standby.pause()
                     }
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                        ducked = true
                         player.volume = 0.2f
                         standby.volume = 0.2f
                     }
                     AudioManager.AUDIOFOCUS_GAIN -> {
+                        ducked = false
+                        pausedForFocusLoss = false
                         applyVolume()
                         standby.volume = 1f
                         if (resumeOnFocusGain) player.play()
+                        resumeOnFocusGain = false
                     }
                 }
             }
             .build()
         audioFocusRequest = request
-        getSystemService(AudioManager::class.java).requestAudioFocus(request)
+        focusHeld = getSystemService(AudioManager::class.java).requestAudioFocus(request) ==
+            AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
     private fun abandonAudioFocus() {
         audioFocusRequest?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         audioFocusRequest = null
+        focusHeld = false
     }
 
     private fun startCrossfadeWatcher() {
