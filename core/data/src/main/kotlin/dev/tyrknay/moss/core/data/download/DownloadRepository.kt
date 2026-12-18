@@ -20,6 +20,7 @@ import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.model.DownloadStatus
 import dev.tyrknay.moss.core.model.Song
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
@@ -40,6 +41,16 @@ class DownloadRepository @Inject constructor(
 
     fun observeStates(): Flow<Map<String, DownloadStatus>> =
         downloadDao.observeAll().map { list -> list.associate { it.songId to it.toStatus() } }
+
+    /** Only state changes, not byte progress - safe to keep in screen state. */
+    fun observeIndicators(): Flow<Map<String, DownloadState>> =
+        downloadDao.observeAll()
+            .map { list ->
+                list.mapNotNull { entity ->
+                    runCatching { entity.songId to DownloadState.valueOf(entity.state) }.getOrNull()
+                }.toMap()
+            }
+            .distinctUntilChanged()
 
     fun observeState(songId: String): Flow<DownloadStatus?> =
         downloadDao.observe(songId).map { it?.toStatus() }

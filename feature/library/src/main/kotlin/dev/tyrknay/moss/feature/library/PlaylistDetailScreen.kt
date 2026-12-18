@@ -52,7 +52,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.tyrknay.moss.core.data.download.DownloadRepository
 import dev.tyrknay.moss.core.data.repository.MusicRepository
 import dev.tyrknay.moss.core.model.DownloadState
-import dev.tyrknay.moss.core.model.DownloadStatus
 import dev.tyrknay.moss.core.model.Playlist
 import dev.tyrknay.moss.core.model.Song
 import dev.tyrknay.moss.core.playback.SongActions
@@ -73,7 +72,7 @@ data class PlaylistDetailUiState(
     val playlist: Playlist? = null,
     val songs: List<Song> = emptyList(),
     val error: String? = null,
-    val downloadStates: Map<String, DownloadStatus> = emptyMap(),
+    val downloadStates: Map<String, DownloadState> = emptyMap(),
 )
 
 @HiltViewModel
@@ -92,7 +91,7 @@ class PlaylistDetailViewModel @Inject constructor(
     init {
         load()
         viewModelScope.launch {
-            downloadRepository.observeStates().collect { states ->
+            downloadRepository.observeIndicators().collect { states ->
                 _state.update { it.copy(downloadStates = states) }
             }
         }
@@ -237,7 +236,7 @@ fun PlaylistDetailScreen(
                 }
                 item {
                     val allDownloaded = state.songs.isNotEmpty() &&
-                        state.songs.all { state.downloadStates[it.id]?.state == DownloadState.DOWNLOADED }
+                        state.songs.all { state.downloadStates[it.id] == DownloadState.DOWNLOADED }
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -294,7 +293,7 @@ fun PlaylistDetailScreen(
     SongActionsSheet(
         song = selectedSong,
         coverUrl = selectedSong?.let { viewModel.coverUrl(it.coverArtId, 256) },
-        isDownloaded = selectedSong?.let { state.downloadStates[it.id]?.state == DownloadState.DOWNLOADED } == true,
+        isDownloaded = selectedSong?.let { state.downloadStates[it.id] == DownloadState.DOWNLOADED } == true,
         onDismiss = { selectedSong = null },
         onPlayNext = viewModel::playNext,
         onAddToQueue = viewModel::addToQueue,

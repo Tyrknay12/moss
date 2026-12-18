@@ -7,7 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.tyrknay.moss.core.data.download.DownloadRepository
 import dev.tyrknay.moss.core.data.repository.MusicRepository
 import dev.tyrknay.moss.core.model.Album
-import dev.tyrknay.moss.core.model.DownloadStatus
+import dev.tyrknay.moss.core.model.DownloadState
 import dev.tyrknay.moss.core.model.Song
 import dev.tyrknay.moss.core.playback.SongActions
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +22,7 @@ data class AlbumDetailUiState(
     val album: Album? = null,
     val songs: List<Song> = emptyList(),
     val error: String? = null,
-    val downloadStates: Map<String, DownloadStatus> = emptyMap(),
+    val downloadStates: Map<String, DownloadState> = emptyMap(),
 )
 
 @HiltViewModel
@@ -41,7 +41,7 @@ class AlbumDetailViewModel @Inject constructor(
     init {
         load()
         viewModelScope.launch {
-            downloadRepository.observeStates().collect { states ->
+            downloadRepository.observeIndicators().collect { states ->
                 _state.update { it.copy(downloadStates = states) }
             }
         }

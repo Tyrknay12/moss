@@ -134,9 +134,9 @@ fun AlbumDetailScreen(
                 }
                 item {
                     val allDownloaded = state.songs.isNotEmpty() &&
-                        state.songs.all { state.downloadStates[it.id]?.state == DownloadState.DOWNLOADED }
+                        state.songs.all { state.downloadStates[it.id] == DownloadState.DOWNLOADED }
                     val downloading = state.songs.any {
-                        val downloadState = state.downloadStates[it.id]?.state
+                        val downloadState = state.downloadStates[it.id]
                         downloadState == DownloadState.DOWNLOADING || downloadState == DownloadState.QUEUED
                     }
                     Row(
@@ -174,8 +174,7 @@ fun AlbumDetailScreen(
                         onClick = { viewModel.play(index) },
                         onLongClick = { selectedSong = song },
                         trailing = {
-                            val downloadState = state.downloadStates[song.id]?.state
-                            when (downloadState) {
+                            when (state.downloadStates[song.id]) {
                                 DownloadState.DOWNLOADED -> Icon(
                                     Icons.Rounded.DownloadDone,
                                     contentDescription = null,
@@ -202,7 +201,7 @@ fun AlbumDetailScreen(
     SongActionsSheet(
         song = selectedSong,
         coverUrl = selectedSong?.let { viewModel.coverUrl(it.coverArtId, 256) },
-        isDownloaded = selectedSong?.let { state.downloadStates[it.id]?.state == DownloadState.DOWNLOADED } == true,
+        isDownloaded = selectedSong?.let { state.downloadStates[it.id] == DownloadState.DOWNLOADED } == true,
         onDismiss = { selectedSong = null },
         onPlayNext = viewModel::playNext,
         onAddToQueue = viewModel::addToQueue,
