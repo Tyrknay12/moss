@@ -85,7 +85,7 @@ fun QueueSheet(
                 )
             } else {
                 LazyColumn(Modifier.fillMaxWidth()) {
-                    itemsIndexed(state.queue) { index, item ->
+                    itemsIndexed(state.queue, contentType = { _, _ -> "queue" }) { index, item ->
                         val currentIndex by rememberUpdatedState(index)
                         val isDragging = index == dragIndex
                         Row(

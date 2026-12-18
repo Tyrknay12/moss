@@ -301,7 +301,7 @@ private fun SearchResultsContent(
         }
         if (results.songs.isNotEmpty()) {
             item { SectionHeader(stringResource(R.string.search_songs)) }
-            itemsIndexed(results.songs, key = { _, song -> song.id }) { index, song ->
+            itemsIndexed(results.songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { index, song ->
                 SongRow(
                     song = song,
                     coverUrl = coverUrl(song.coverArtId, 128),

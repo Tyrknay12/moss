@@ -167,7 +167,7 @@ fun AlbumDetailScreen(
                         }
                     }
                 }
-                itemsIndexed(state.songs, key = { _, song -> song.id }) { index, song ->
+                itemsIndexed(state.songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { index, song ->
                     SongRow(
                         song = song,
                         coverUrl = viewModel.coverUrl(song.coverArtId, 128),
