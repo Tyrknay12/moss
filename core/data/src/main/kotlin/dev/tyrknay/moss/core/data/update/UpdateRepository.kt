@@ -2,6 +2,7 @@ package dev.tyrknay.moss.core.data.update
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.tyrknay.moss.core.data.download.FileDownloader
 import dev.tyrknay.moss.core.data.prefs.SettingsRepository
 import dev.tyrknay.moss.core.network.PrivateAddressGuard
 import kotlinx.coroutines.CancellationException
@@ -62,6 +63,7 @@ class UpdateRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val client: OkHttpClient,
     private val settingsRepository: SettingsRepository,
+    private val downloader: FileDownloader,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var downloadJob: Job? = null
@@ -128,45 +130,27 @@ class UpdateRepository @Inject constructor(
             try {
                 val url = info.apkUrl.toHttpUrlOrNull() ?: error("Invalid APK URL")
                 PrivateAddressGuard.validate(url)?.let { error(it) }
-                client.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                    if (!response.isSuccessful) error("HTTP ${response.code}")
-                    val body = response.body ?: error("Empty response")
-                    val total = body.contentLength().takeIf { it > 0 }
-                    var written = 0L
-                    var lastReport = 0L
-                    part.outputStream().use { output ->
-                        body.byteStream().use { input ->
-                            val buffer = ByteArray(64 * 1024)
-                            while (true) {
-                                val read = input.read(buffer)
-                                if (read == -1) break
-                                output.write(buffer, 0, read)
-                                written += read
-                                if (written - lastReport > 256 * 1024) {
-                                    lastReport = written
-                                    _state.value = UpdateState.Downloading(
-                                        progress = if (total != null) written.toFloat() / total else 0f,
-                                        bytes = written,
-                                        total = total,
-                                    )
-                                }
-                            }
-                        }
+                var lastReport = 0L
+                val result = downloader.download(info.apkUrl, part, target) { written, total ->
+                    if (written - lastReport > 256 * 1024) {
+                        lastReport = written
+                        _state.value = UpdateState.Downloading(
+                            progress = if (total != null && total > 0) written.toFloat() / total else 0f,
+                            bytes = written,
+                            total = total,
+                        )
                     }
-                    if (total != null && written != total) error("Incomplete download")
-                    if (!info.sha256.isNullOrBlank()) {
-                        val actual = sha256(part)
-                        if (!actual.equals(info.sha256, ignoreCase = true)) {
-                            part.delete()
+                }
+                result.fold(
+                    onSuccess = {
+                        if (!info.sha256.isNullOrBlank() && !sha256(target).equals(info.sha256, ignoreCase = true)) {
+                            target.delete()
                             error("Checksum mismatch")
                         }
-                    }
-                    if (!part.renameTo(target)) {
-                        target.delete()
-                        if (!part.renameTo(target)) error("Cannot finalize update")
-                    }
-                    _state.value = UpdateState.ReadyToInstall(target, info)
-                }
+                        _state.value = UpdateState.ReadyToInstall(target, info)
+                    },
+                    onFailure = { throw it },
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
