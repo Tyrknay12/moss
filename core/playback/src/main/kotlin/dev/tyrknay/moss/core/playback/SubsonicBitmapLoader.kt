@@ -6,6 +6,8 @@ import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.util.BitmapLoader
 import androidx.media3.common.util.UnstableApi
+import android.util.LruCache
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import okhttp3.Call
@@ -23,10 +25,13 @@ import java.io.IOException
 @OptIn(UnstableApi::class)
 class SubsonicBitmapLoader(
     private val client: OkHttpClient,
-    private val maxSizePx: Int = 1024,
+    private val maxSizePx: Int = 512,
 ) : BitmapLoader {
 
+    private val cache = LruCache<String, Bitmap>(4)
+
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> {
+        cache.get(uri.toString())?.let { return Futures.immediateFuture(it) }
         val future = SettableFuture.create<Bitmap>()
         val request = Request.Builder().url(uri.toString()).build()
         client.newCall(request).enqueue(object : Callback {
@@ -44,8 +49,12 @@ class SubsonicBitmapLoader(
                             inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, maxSizePx)
                         }
                         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                        if (bitmap != null) future.set(bitmap)
-                        else future.setException(IOException("Cannot decode artwork"))
+                        if (bitmap != null) {
+                            cache.put(uri.toString(), bitmap)
+                            future.set(bitmap)
+                        } else {
+                            future.setException(IOException("Cannot decode artwork"))
+                        }
                     } catch (e: Exception) {
                         future.setException(e)
                     }
