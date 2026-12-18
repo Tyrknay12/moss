@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.tyrknay.moss.core.model.Album
@@ -159,19 +161,28 @@ fun LibraryScreen(
         }
     }
 
-    SongActionsSheet(
-        song = selectedSong,
-        coverUrl = selectedSong?.let { viewModel.coverUrl(it.coverArtId, 256) },
-        isDownloaded = selectedSong?.let { state.downloadStates[it.id]?.state == dev.tyrknay.moss.core.model.DownloadState.DOWNLOADED } == true,
-        onDismiss = { selectedSong = null },
-        onPlayNext = viewModel::playNext,
-        onAddToQueue = viewModel::addToQueue,
-        onToggleLike = viewModel::toggleLike,
-        onDownload = viewModel::download,
-        onPlaySimilar = viewModel::playSimilar,
-        onGoToAlbum = onAlbumClick,
-        onGoToArtist = onArtistClick,
-    )
+    val song = selectedSong
+    if (song != null) {
+        // Only this sheet follows download progress, not the whole library screen.
+        val downloadState by remember(song.id) {
+            viewModel.downloadStates
+                .map { it[song.id]?.state }
+                .distinctUntilChanged()
+        }.collectAsStateWithLifecycle(initialValue = null)
+        SongActionsSheet(
+            song = song,
+            coverUrl = viewModel.coverUrl(song.coverArtId, 256),
+            isDownloaded = downloadState == dev.tyrknay.moss.core.model.DownloadState.DOWNLOADED,
+            onDismiss = { selectedSong = null },
+            onPlayNext = viewModel::playNext,
+            onAddToQueue = viewModel::addToQueue,
+            onToggleLike = viewModel::toggleLike,
+            onDownload = viewModel::download,
+            onPlaySimilar = viewModel::playSimilar,
+            onGoToAlbum = onAlbumClick,
+            onGoToArtist = onArtistClick,
+        )
+    }
 }
 
 @Composable

@@ -28,7 +28,6 @@ data class LibraryUiState(
     val artists: List<Artist> = emptyList(),
     val starred: Starred = Starred(emptyList(), emptyList(), emptyList()),
     val downloaded: List<Song> = emptyList(),
-    val downloadStates: Map<String, DownloadStatus> = emptyMap(),
 )
 
 @HiltViewModel
@@ -44,6 +43,9 @@ class LibraryViewModel @Inject constructor(
     private val _state = MutableStateFlow(LibraryUiState())
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
 
+    private val _downloadStates = MutableStateFlow<Map<String, DownloadStatus>>(emptyMap())
+    val downloadStates: StateFlow<Map<String, DownloadStatus>> = _downloadStates.asStateFlow()
+
     init {
         viewModelScope.launch {
             downloadRepository.observeDownloadedSongs().collect { songs ->
@@ -52,7 +54,7 @@ class LibraryViewModel @Inject constructor(
         }
         viewModelScope.launch {
             downloadRepository.observeStates().collect { states ->
-                _state.update { it.copy(downloadStates = states) }
+                _downloadStates.value = states
             }
         }
         load()
