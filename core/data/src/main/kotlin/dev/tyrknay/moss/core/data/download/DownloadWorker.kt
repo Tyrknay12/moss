@@ -23,13 +23,9 @@ import dev.tyrknay.moss.core.network.SubsonicApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import timber.log.Timber
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.net.HttpURLConnection
 
 /**
  * Resumable, atomic per-song download. The body is written to `<name>.part` and
@@ -43,7 +39,7 @@ class DownloadWorker @AssistedInject constructor(
     private val db: MossDatabase,
     private val api: SubsonicApi,
     private val settings: SettingsRepository,
-    private val client: OkHttpClient,
+    private val downloader: FileDownloader,
 ) : CoroutineWorker(context, params) {
 
     private val songId: String by lazy { inputData.getString(KEY_SONG_ID).orEmpty() }
@@ -70,86 +66,37 @@ class DownloadWorker @AssistedInject constructor(
             return@withContext Result.success()
         }
 
-        val url = api.downloadUrl(songId, quality.maxBitRate, quality.format)
-        val existing = if (partFile.exists()) partFile.length() else 0L
-
         val stat = StatFs(dir.absolutePath)
         if (stat.availableBytes < MIN_FREE_BYTES) {
             markFailed("Not enough free space")
             return@withContext Result.failure(workDataOf(KEY_ERROR to "Not enough free space"))
         }
 
-        val requestBuilder = Request.Builder().url(url).get()
-        if (existing > 0) requestBuilder.header("Range", "bytes=$existing-")
-
-        try {
-            client.newCall(requestBuilder.build()).execute().use { response ->
-                if (response.code == HttpURLConnection.HTTP_OK && existing > 0) {
-                    // Server ignored Range: start over.
-                    partFile.delete()
-                } else if (response.code != HttpURLConnection.HTTP_OK && response.code != HttpURLConnection.HTTP_PARTIAL) {
-                    throw IOException("HTTP ${response.code}")
-                }
-                if (response.code == HttpURLConnection.HTTP_PARTIAL && existing > 0) {
-                    // Never append bytes that do not belong at our offset.
-                    val rangeStart = response.header("Content-Range")
-                        ?.substringAfter("bytes ", "")
-                        ?.substringBefore('-')
-                        ?.toLongOrNull()
-                    if (rangeStart != existing) {
-                        partFile.delete()
-                        throw IOException("Unexpected Content-Range start: $rangeStart")
-                    }
-                }
-                val body = response.body ?: throw IOException("Empty body")
-                val total = body.contentLength().let { length ->
-                    if (length > 0) length + (if (response.code == HttpURLConnection.HTTP_PARTIAL) existing else 0) else null
-                }
-                updateProgress(existing, total)
-                runCatching { setForeground(foregroundInfo(song.title, existing, total)) }
-                body.byteStream().use { input ->
-                    FileOutputStream(partFile, existing > 0 && response.code == HttpURLConnection.HTTP_PARTIAL).use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        var written = if (response.code == HttpURLConnection.HTTP_PARTIAL) existing else 0L
-                        var lastReport = 0L
-                        var read: Int
-                        while (input.read(buffer).also { read = it } != -1) {
-                            if (isStopped) return@withContext Result.retry()
-                            output.write(buffer, 0, read)
-                            written += read
-                            val now = System.currentTimeMillis()
-                            if (now - lastReport > 500) {
-                                lastReport = now
-                                updateProgress(written, total)
-                                runCatching { setForeground(foregroundInfo(song.title, written, total)) }
-                            }
-                        }
-                        output.fd.sync()
-                    }
-                }
-                // Only verify when the server told us the exact length: transcoded
-                // responses may be chunked and differ from the original file size.
-                val expected = total
-                if (expected != null && partFile.length() != expected) {
-                    throw IOException("Size mismatch: got ${partFile.length()}, expected $expected")
-                }
-            }
-            if (!partFile.renameTo(finalFile)) {
-                // Some filesystems refuse rename over an existing file; copy atomically-ish.
-                finalFile.delete()
-                if (!partFile.renameTo(finalFile)) throw IOException("Cannot finalize download")
-            }
-            markDownloaded(finalFile)
-            Result.success()
-        } catch (e: IOException) {
-            Timber.w(e, "Download failed for %s", songId)
-            if (runAttemptCount < MAX_RETRIES) {
-                Result.retry()
-            } else {
-                markFailed(e.message ?: "Download failed")
-                Result.failure(workDataOf(KEY_ERROR to (e.message ?: "Download failed")))
+        val url = api.downloadUrl(songId, quality.maxBitRate, quality.format)
+        var lastReport = 0L
+        val result = downloader.download(url, partFile, finalFile) { written, total ->
+            val now = System.currentTimeMillis()
+            if (now - lastReport > 500) {
+                lastReport = now
+                updateProgress(written, total)
+                runCatching { setForeground(foregroundInfo(song.title, written, total)) }
             }
         }
+        result.fold(
+            onSuccess = { file ->
+                markDownloaded(file)
+                Result.success()
+            },
+            onFailure = { error ->
+                Timber.w(error, "Download failed for %s", songId)
+                if (runAttemptCount < MAX_RETRIES) {
+                    Result.retry()
+                } else {
+                    markFailed(error.message ?: "Download failed")
+                    Result.failure(workDataOf(KEY_ERROR to (error.message ?: "Download failed")))
+                }
+            },
+        )
     }
 
     private suspend fun updateProgress(bytes: Long, total: Long?) {
