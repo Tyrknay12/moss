@@ -73,7 +73,6 @@ class MossApplication : Application(), Configuration.Provider, ImageLoaderFactor
         scope.launch {
             connectivityObserver.networkChanges.collect {
                 okHttpClient.connectionPool.evictAll()
-                okHttpClient.dispatcher.cancelAll()
             }
         }
         if (BuildConfig.DEBUG) {

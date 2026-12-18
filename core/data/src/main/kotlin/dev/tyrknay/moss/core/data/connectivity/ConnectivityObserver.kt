@@ -37,9 +37,6 @@ class ConnectivityObserver @Inject constructor(
                 trySend(Unit)
             }
 
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(Unit)
-            }
         }
         manager.registerDefaultNetworkCallback(callback)
         awaitClose { manager.unregisterNetworkCallback(callback) }
